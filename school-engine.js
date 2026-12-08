@@ -16,3 +16,21 @@ export function ownRoster(s){return Object.values(s.players).filter(p=>p.team===
 
 // Rename an active member of the managed school without changing identity or records.
 export function renameOwnPlayer(s,id,name){const p=s.players[id];if(!p||p.team!==s.selected||p.active===false)throw Error("自校の在籍選手を選択してください");const n=String(name??"").trim();if(!n||Array.from(n).length>40||/[\x00-\x1f\x7f]/.test(n))throw Error("選手名は1～40文字で入力してください");p.name=n;return n;}
+
+// Migrate only original hidden players still using their old default names.
+// Keep IDs, attributes, stats, and independently edited names intact.
+export function migrateHiddenNames(s){
+  const t=schools.find(t=>t.name==='京都教育大学附属');
+  if(!t||!s?.players)return false;
+  let changed=false;
+  for(const [i,oldName,newName] of [[0,'横山','横山正'],[1,'北尾','北尾想樹']]){
+    const id=`${t.id}-Y1-${i}`;
+    const p=s.players[id];
+    if(p?.id===id && p.team===t.id && p.hidden===true && p.name===oldName){p.name=newName;changed=true;}
+    // Graduates and latest box score are tied to the same permanent player ID.
+    for(const row of [...(s.graduates??[]),...(s.last?.players??[])]){
+      if(row.id===id && row.name===oldName && (!p||p.name===newName)){row.name=newName;changed=true;}
+    }
+  }
+  return changed;
+}
