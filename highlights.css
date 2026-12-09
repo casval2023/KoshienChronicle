@@ -1,0 +1,157 @@
+/* Koshien photo highlights */
+.kc-scene {
+  --accent:#ffcd53;
+  --shade:#a5310b;
+  position:relative;
+  isolation:isolate;
+  display:flex;
+  align-items:flex-end;
+  min-height:clamp(158px,32vh,264px);
+  container-type:inline-size;
+  overflow:hidden;
+  background:#0b1d32;
+  border-radius:10px;
+  margin:0 0 9px;
+  border-bottom:3px solid var(--accent);
+}
+.kc-blue {--accent:#81edff;--shade:#056ab3}
+.kc-prism {--accent:#ffe783;--shade:#ae1554}
+.kc-quiet {--accent:#ffe0bc;--shade:#48301a}
+.kc-scene img,.kc-scene::before,.kc-sparks,.kc-scene::after {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  pointer-events:none;
+}
+.kc-scene img {
+  object-fit:cover;
+  object-position:65% 31%;
+  animation:kc-zoom 1.5s cubic-bezier(.1,.72,.2,1) both;
+  z-index:-3;
+}
+.kc-scene[data-shot="pitch"] img {object-position:60% 14%}
+.kc-scene[data-shot="flag"] img {object-position:center 34%}
+.kc-scene::before {
+  content:"";
+  z-index:-2;
+  background:linear-gradient(90deg,#0010299e,transparent 78%),linear-gradient(0deg,#020a1df5,transparent 62%);
+}
+.kc-scene:not(.kc-quiet)::after {
+  content:"";
+  z-index:2;
+  background:linear-gradient(112deg,transparent 38%,#fff9d3a8 50%,transparent 62%);
+  animation:kc-sweep .66s .24s ease-out both;
+}
+.kc-sparks {z-index:-1}
+.kc-sparks i {
+  position:absolute;
+  left:var(--x);
+  top:102%;
+  width:5px;
+  height:11px;
+  background:var(--accent);
+  box-shadow:0 0 8px var(--accent);
+  animation:kc-rise 1.4s var(--delay) ease-out both;
+}
+.kc-sparks i:nth-child(even) {height:4px;background:white}
+.kc-prism .kc-sparks i:nth-child(3n) {background:#53fff2;box-shadow:0 0 12px #00ffff}
+.kc-prism .kc-sparks i:nth-child(4n) {background:#ff77e8;box-shadow:0 0 9px #ff1a99}
+.kc-copy {padding:18px 5% 15px;min-width:0;overflow-wrap:anywhere}
+.kc-copy span {
+  display:inline-block;
+  background:var(--accent);
+  color:#081b36;
+  font-size:clamp(11px,3.3cqw,15px);
+  font-weight:900;
+  padding:3px 14px 3px 9px;
+  clip-path:polygon(0 0,100% 0,calc(100% - 7px) 100%,0 100%);
+}
+.kc-copy strong {
+  display:block;
+  width:fit-content;
+  font:900 clamp(30px,11cqw,66px)/1.24 "Noto Serif CJK JP","Yu Mincho",serif;
+  letter-spacing:-.045em;
+  color:var(--accent);
+  transform:skew(-9deg);
+  transform-origin:30% 60%;
+  margin:5px 0 7px;
+  text-shadow:0 3px var(--shade),0 5px 3px #000a;
+  animation:kc-impact .48s .08s cubic-bezier(.17,.74,.24,1.2) both;
+}
+@supports (background-clip:text) {
+  .kc-scene:not(.kc-quiet) .kc-copy strong {
+    background:linear-gradient(178deg,white 12%,var(--accent) 56%,#fff 57%,var(--accent) 74%);
+    background-clip:text;
+    color:transparent;
+    text-shadow:none;
+    filter:drop-shadow(0 3px var(--shade)) drop-shadow(0 2px 3px #000a);
+    padding-right:.12em;
+  }
+}
+.kc-copy b {display:block;font-size:clamp(13px,3.7cqw,18px);color:white;text-shadow:0 1px 4px #000}
+.kc-quiet .kc-copy strong,.kc-quiet img {animation:kc-fade .75s both}
+.kc-line {color:#ecf5fd;font-size:14px;padding:4px 0 7px;overflow-wrap:anywhere}
+.kc-line b {color:#ffce68;margin-right:6px}
+.kc-choices {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.kc-choices button {padding:7px 2px;font-size:14px}
+.kc-choices [aria-pressed=true] {background:#ffcf6c;color:#112133;font-weight:bold}
+.kc-live {
+  position:fixed;
+  z-index:10;
+  pointer-events:none;
+  width:min(90vw,460px);
+  top:12dvh;
+  left:50%;
+  transform:translateX(-50%);
+  animation:kc-leave .26s 1.14s both;
+}
+.kc-live .kc-scene {min-height:clamp(125px,23dvh,208px);box-shadow:0 8px 34px #020b1caa}
+.kc-live .kc-copy {padding:9px 5%}
+.kc-live .kc-copy strong {font-size:clamp(26px,10cqw,48px)}
+.kc-intro {max-width:640px;margin:6px auto}
+.kc-intro .kc-scene {min-height:clamp(145px,28dvh,268px)}
+.kc-intro .kc-scene img {object-position:50% 53%}
+.kc-intro .kc-copy strong {font-size:clamp(28px,9cqw,52px)}
+.kc-intro .kc-copy b {letter-spacing:.2em}
+.school-heading.kc-school {
+  background:linear-gradient(90deg,#0b2940 5%,#0b2940db 46%,#09273965),url('scenes/stadium.webp') right 53%/cover;
+  text-shadow:0 1px 3px #061223;
+}
+.kc-school small {color:#e1f3ff}
+@media(max-width:450px) {
+  header {padding:10px}
+  header strong {font-size:16px}
+  header small {font-size:11px}
+  .kc-scene {min-height:clamp(156px,54vw,214px)}
+}
+@keyframes kc-impact {
+  0% {transform:scale(2.4) skew(-9deg);opacity:0}
+  66% {transform:scale(.91) skew(-9deg);opacity:1}
+  100% {transform:scale(1) skew(-9deg);opacity:1}
+}
+@keyframes kc-rise {
+  from {transform:translate(0,0) rotate(0);opacity:0}
+  16% {opacity:1}
+  to {transform:translate(var(--drift),-300px) rotate(480deg);opacity:0}
+}
+@keyframes kc-sweep {from {transform:translateX(-100%)} to {transform:translateX(100%)}}
+@keyframes kc-zoom {from {transform:scale(1.3)} to {transform:scale(1)}}
+@keyframes kc-fade {from {opacity:0} to {opacity:1}}
+@keyframes kc-leave {to {opacity:0}}
+@media(prefers-reduced-motion:reduce) {
+  .kc-scene *, .kc-scene::after, .kc-live {animation:none!important}
+  .kc-scene::after, .kc-sparks {display:none}
+}
+
+.kc-intro #start {width:100%;font-size:17px}
+.kc-intro label:has(#legends) {display:flex;align-items:center;gap:6px;font-size:13px}
+.kc-intro #legends {min-height:22px;width:17px;accent-color:#e8bd69}
+.kc-scene[data-shot="flag"] .kc-sparks i {
+  top:-15px;
+  animation:kc-confetti 2.7s var(--delay) ease-in both;
+}
+@keyframes kc-confetti {
+  from {transform:translate(0,0) rotate(0)}
+  to {transform:translate(var(--drift),360px) rotate(740deg)}
+}
