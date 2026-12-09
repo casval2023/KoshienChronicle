@@ -1,4 +1,4 @@
-import {eventConfig, gameHighlight, playEffect, rankEvents, skillLabels} from './chronicle-events.js?v=027';
+import {eventConfig, gameHighlight, playEffect, rankEvents, skillLabels} from './chronicle-events.js?v=028';
 
 const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, c =>
   ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[c]));
@@ -41,6 +41,8 @@ export function rookieBanner(s) {
 export function trainingBanner(r, s) {
   if (eventConfig(s).effect !== 'full') return '';
   const events = r.events ?? [];
+  const life = events.find(e=>e.kind==='limit') ?? events.find(e=>e.kind==='turn');
+  if (life?.kind==='limit') return banner(scene('bat','壁を越えた日','限界突破',life.name+'　'+skillLabels[life.key]+'上限 '+life.before+' → '+life.after,'prism'));
   const rare = events.find(e => e.kind === 'awakening');
   if (rare) return banner(awakening(rare));
   const peak = (r.phases ?? []).reduce((best, p) => p.streak > (best?.streak ?? 0) ? p : best, null);
@@ -49,6 +51,7 @@ export function trainingBanner(r, s) {
   if (great) return banner(scene('bench', 'チーム練習', '練習大成功',
     r.weeks > 1 ? `${r.weeks}週間で${great}回発生` : '今週の成長期待値 ×2.5'));
   if (peak) return banner(streakScene(peak, r.weeks > 1));
+  if (life) return banner(scene('sunset','成長の転機',life.name,life.story+' / '+skillLabels[life.key]+' +1','gold'));
   const rank = rankEvents(r).sort((a,b) => b.after - a.after)[0];
   if (!rank) return '';
   const pitching = ['control','stamina'].includes(rank.key);
@@ -137,6 +140,7 @@ export function matchBanner(g, s) {
 
 export function preview(popup, config) {
   const shots = [
+    scene('bat','壁を越えた日','限界突破','青葉 悠　パワー上限 90 → 96','prism'),
     awakening({name:'青葉 悠',key:'power',before:85,after:90}),
     streakScene({name:'夏目 蓮',streak:5},false),
     {...scoringPlay(4,4,1),detail:'8回裏　青葉 悠　＋4点'},

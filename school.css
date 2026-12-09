@@ -16,3 +16,20 @@
 .school-stats .scroll{max-height:60dvh;overflow:auto}.school-stats th{position:sticky;top:0;background:#183646;z-index:2}.school-stats th:first-child,.school-stats td:first-child{position:sticky;left:0;background:#183646;text-align:left;z-index:1}.school-stats th:first-child{z-index:3}.school-stats td{white-space:nowrap}
 
 .plan-shares{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;align-items:center}.plan-shares input{width:100%;min-width:0}.plan-shares output{display:block;padding:9px;color:#e8bd69}.plan-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;align-items:center;margin:4px 0}.plan-row small{display:block}.plan-row select{min-width:0;margin:0}.training-foot button{flex:1;white-space:nowrap}.plan-players{margin:6px 0}.dialog-body hr{border:0;border-top:1px solid #4d7885}
+/* V02.6 player career cards and growth-phase presentation */
+.phase-banner{background:linear-gradient(135deg,#24384d,#403257);border:1px solid #ae92d6;padding:12px;border-radius:10px;margin:8px 0;color:#e9d8ff}.phase-banner h3{font-size:20px;margin:5px 0;color:#ffe6aa}.phase-banner span{color:#a4e4ae}.phase-full{animation:phase-in .35s ease-out}@keyframes phase-in{from{transform:scale(.96);opacity:.55}to{transform:scale(1);opacity:1}}@media(prefers-reduced-motion:reduce){.phase-full{animation:none}}.career-card{background:linear-gradient(155deg,#16384c,#142131);border:2px solid #80b8d8;border-radius:12px;padding:14px;color:#e7f3f7;max-width:430px;margin:auto}.career-card h2{font-size:23px;color:#f7d98d;margin:8px 0}.career-card h3{font-size:20px}.career-score{display:grid;grid-template-columns:1fr 1fr;gap:8px}.career-score div{background:#102b39;padding:8px;border-radius:5px}.career-score small,.career-score b,.career-score strong{display:block}.career-score strong{font-size:32px;color:#a7d9f5}.career-skills{margin:10px 0}.career-skills>div{display:grid;grid-template-columns:55px 1fr 42px;align-items:center;gap:5px;font-size:12px;position:relative;margin:5px 0}.career-skills i{display:block;background:#5bafc0;border-radius:4px;height:8px;max-width:100%}.career-skills b{text-align:right;color:#f7d98d}
+.career-rank{font-size:12px;color:#b6cfdf;margin:8px 0}.career-rank b{font-size:18px;color:#f7d98d}
+
+.guide{margin:4px 0 6px;padding:5px 9px;background:#102e40;border-left:3px solid #edc476;border-radius:5px;font-size:13px;line-height:1.45}
+.guide summary{color:#ffe1a3;cursor:pointer;font-weight:700}
+.guide p{margin:6px 0;color:#e2f1ff}
+[data-camp]{padding:8px 3px;font-size:14px;background:#edc476;color:#142b39;font-weight:700}
+
+@media(max-width:520px){
+  .main-nav{gap:4px}
+  .main-nav button{padding:5px 1px;font-size:clamp(10px,3vw,13px);white-space:nowrap;min-height:36px}
+  .school-heading .tag{font-size:12px}
+  .school-heading h1{font-size:21px}
+  .school-heading{padding:10px;margin:0 0 6px}
+  .calendar h2{font-size:17px}
+}

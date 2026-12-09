@@ -1,4 +1,4 @@
-import {eventConfig,eventRoll,awakenPlayer,talentPlayer,bonusAnnual,rememberEvents} from './chronicle-events.js?v=027';
+import {eventConfig,eventRoll,awakenPlayer,talentPlayer,bonusAnnual,rememberEvents} from './chronicle-events.js?v=028';
 import {NPB_TEAMS,createNPB} from './npb.js?v=030';
 import {AB,POS,TEAMS,createRoster,FAN_NAMES} from './roster.js?v=030';
 export const VERSION=1;
