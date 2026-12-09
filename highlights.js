@@ -1,4 +1,4 @@
-import {eventConfig, gameHighlight, playEffect, rankEvents, skillLabels} from './chronicle-events.js?v=028';
+import {eventConfig, gameHighlight, playEffect, rankEvents, skillLabels} from './chronicle-events.js?v=029';
 
 const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, c =>
   ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[c]));
@@ -45,6 +45,9 @@ export function trainingBanner(r, s) {
   if (life?.kind==='limit') return banner(scene('bat','壁を越えた日','限界突破',life.name+'　'+skillLabels[life.key]+'上限 '+life.before+' → '+life.after,'prism'));
   const rare = events.find(e => e.kind === 'awakening');
   if (rare) return banner(awakening(rare));
+  const trait = events.find(e=>e.kind==='trait');
+  if (trait) return banner(scene(['仲間思い','ムードメーカー'].includes(trait.trait)?'bench':'sunset',
+    '性格イベント / '+trait.name,trait.trait,trait.story+'　'+skillLabels[trait.key]+' ＋'+(trait.after-trait.before),'gold'));
   const peak = (r.phases ?? []).reduce((best, p) => p.streak > (best?.streak ?? 0) ? p : best, null);
   if (peak?.streak >= 2) return banner(streakScene(peak, r.weeks > 1));
   const great = events.filter(e => e.kind === 'great').length;
@@ -141,6 +144,7 @@ export function matchBanner(g, s) {
 export function preview(popup, config) {
   const shots = [
     scene('bat','壁を越えた日','限界突破','青葉 悠　パワー上限 90 → 96','prism'),
+    scene('sunset','性格イベント / 青葉 悠','負けず嫌い','先発を目指して居残り練習　パワー ＋2','gold'),
     awakening({name:'青葉 悠',key:'power',before:85,after:90}),
     streakScene({name:'夏目 蓮',streak:5},false),
     {...scoringPlay(4,4,1),detail:'8回裏　青葉 悠　＋4点'},
