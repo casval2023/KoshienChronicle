@@ -1,6 +1,6 @@
-import {liveCut} from './highlights.js?v=029';
-import {eventConfig,liveEffect} from './chronicle-events.js?v=029';
-import {PITCH_TYPES,CODES} from './engine.js?v=029';
+import {liveCut} from './highlights.js?v=030';
+import {eventConfig,liveEffect} from './chronicle-events.js?v=030';
+import {PITCH_TYPES,CODES} from './engine.js?v=030';
 import {POS_JP} from './roster.js?v=030';
 export const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export const grade=v=>v>=90?'S':v>=80?'A':v>=70?'B':v>=60?'C':v>=50?'D':v>=40?'E':v>=30?'F':'G';
