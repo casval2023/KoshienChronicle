@@ -1,5 +1,5 @@
-import {eventConfig,eventRoll,awakenPlayer,talentPlayer,rememberEvents} from './chronicle-events.js?v=033';
-import {schools,alumni,surname} from './schools.js?v=030';import {AB} from './roster.js?v=030';import {rng,hash,clamp,simulateGame,liveGame,verifyGame,selectLineup,empty} from './engine.js?v=033';
+import {eventConfig,eventRoll,awakenPlayer,talentPlayer,rememberEvents} from './chronicle-events.js?v=034';
+import {schools,alumni,surname} from './schools.js?v=030';import {AB} from './roster.js?v=030';import {rng,hash,clamp,simulateGame,liveGame,verifyGame,selectLineup,empty} from './engine.js?v=034';
 const positions=['CF','2B','SS','3B','1B','C','LF','RF','C','SS','CF','1B','P','P','P','P','P','P'];
 const given='翔 悠斗 陸 大輝 蓮 翼 智也 颯太 海斗 遼 拓真 健太 悠真 蒼 太一'.split(' ');
 const school=id=>schools.find(x=>x.id===id);export const getSchool=school;
@@ -26,7 +26,7 @@ function addedLineup(t,ps){const l={dh:'off'};for(const q of registrations(t)){i
 // results, brackets, and pending matches untouched; newly added schools enter future draws.
 export function migrateNewSchools(s){let changed=false;const existing=new Set(Object.values(s.players).map(p=>p.team));for(const t of schools){if(existing.has(t.id))continue;if(!registrations(t).length)continue;const ps=initialTeam(t,s.seed,s.legends,s.year);if(s.season!=='summer')for(const p of ps)if(p.grade===3)p.active=false;for(const p of ps)s.players[p.id]=p;s.lineups[t.id]=addedLineup(t,ps);changed=true;}s.teams=schools;return changed;}
 
-export function createSchoolState(selected,seed=123,legends=true){if(!school(selected))throw Error('学校不明');const s={version:1,selected,seed,year:1,week:0,calendarWeek:0,calendarVersion:2,season:'summer',phase:'training',starts:{},pending:null,queue:null,serial:0,teams:schools,players:{},lineups:{},history:[],graduates:[],stats:{},yearStatsYear:1,yearStats:{},yearStatsPartial:false,log:[],bracket:[],last:null,legends};for(const t of schools){const ps=initialTeam(t,seed,legends);for(const p of ps)s.players[p.id]=p;s.lineups[t.id]=addedLineup(t,ps);}const t=schools.find(t=>t.name==='京都教育大学附属');if(t)s.lineups[t.id]={dh:'off',CF:`${t.id}-Y1-0`,'2B':`${t.id}-Y1-1`,order:['CF','2B','SS','3B','1B','C','LF','RF','DH']};spring32(s,true);return s;}
+export function createSchoolState(selected,seed=123,legends=true,admission="boost"){if(!school(selected))throw Error('学校不明');const s={version:1,admission,selected,seed,year:1,week:0,calendarWeek:0,calendarVersion:2,season:'summer',phase:'training',starts:{},pending:null,queue:null,serial:0,teams:schools,players:{},lineups:{},history:[],graduates:[],stats:{},yearStatsYear:1,yearStats:{},yearStatsPartial:false,log:[],bracket:[],last:null,legends};for(const t of schools){const ps=initialTeam(t,seed,legends);for(const p of ps)s.players[p.id]=p;s.lineups[t.id]=addedLineup(t,ps);}const t=schools.find(t=>t.name==='京都教育大学附属');if(t)s.lineups[t.id]={dh:'off',CF:`${t.id}-Y1-0`,'2B':`${t.id}-Y1-1`,order:['CF','2B','SS','3B','1B','C','LF','RF','DH']};spring32(s,true);return s;}
 // Training metrics use fixed groups so averages can be compared across sessions.
 export const TRAIN_METRICS=[...AB.map(k=>({key:k,group:'field',unit:'pt'})),...['velocity','control','stamina','break'].map(k=>({key:k,group:'pitch',unit:k==='velocity'?'km/h':k==='break'?'段階':'pt'}))];
 export function trainingSnapshot(s){
@@ -49,7 +49,7 @@ export function playerScore(p){const a=p.ratings??{},q=p.pitch;const batting=AB.
 export function train(s,focus,mode='manual',recovery=false){if(recovery?!afterLoss(s):(s.phase!=='training'||s.calendarWeek>=trainingEnd(s)))throw Error('練習期間終了');const valid=['contact','power','speed','arm','field','catch','eye','pitch','all'];if(!valid.includes(focus))throw Error('練習不正');if(!['manual','batch','auto'].includes(mode))throw Error('練習方式不正');const teamsToTrain=recovery?[school(s.selected)]:schools;const plan=trainingPlan(s),eff=mode==='auto'?.6:mode==='batch'?.9:1;const before=trainingSnapshot(s),ec=eventConfig(s),events=[],phases=[],great=new Set(),active={};for(const t of teamsToTrain){active[t.id]=[];if(eventRoll(rng(hash(`${s.seed}/great/${s.year}/${s.calendarWeek}/${t.id}`)),ec.great)){great.add(t.id);if(t.id===s.selected)events.push({kind:"great",team:t.id,year:s.year,date:dateLabel(s)});}}const r=rng(hash(`${s.seed}/${s.year}/week${s.calendarWeek}`));for(const p of Object.values(s.players)){if(!p.active||recovery&&p.team!==s.selected)continue;active[p.team].push(p);const own=p.team===s.selected;const phase=growthPhase(p,s);const boost=trainingBonus(s,p)*(great.has(p.team)?2.5:1)*phase.multiplier*(own?form(s,p).factor:1);if(own&&(phase.streak||phase.old))phases.push({id:p.id,name:p.name,streak:phase.streak,old:phase.old});const f=own?focus:['contact','power','speed','arm','field','catch','eye','pitch','all'][hash(`${p.team}/${s.year}/${s.calendarWeek}`)%9];const personal=plan.players[p.id]??f;const weight=(k,isPitch)=>{if(!own)return intensity(f,k,isPitch);if(mode==='auto')return intensity('all',k,isPitch)*eff*trainingAptitude(p,k);return (plan.team*intensity(f,k,isPitch)+plan.individual*intensity(personal,k,isPitch)+(100-plan.team-plan.individual)*intensity('all',k,isPitch))/100*eff*trainingAptitude(p,k);};for(const k of AB){p.ratings[k]+=growthGain(p.ratings[k],p.potential[k],weight(k,false)*boost,r);}if(p.pitch){for(const k of ['control','stamina','break','velocity']){const v=p.pitch[k],norm=k==='velocity'?(v-100)*2:k==='break'?v*4:v;p.pitch[k]+=growthGain(v,p.pitchPotential[k],weight(k,true)*boost,r,norm);}}}for(const t of teamsToTrain){const er=rng(hash(`${s.seed}/awaken/${s.year}/${s.calendarWeek}/${t.id}`));if(eventRoll(er,ec.awakening)){const e=awakenPlayer(active[t.id],er);if(e&&t.id===s.selected)events.push({...e,team:t.id,year:s.year,date:dateLabel(s)});}}for(const t of teamsToTrain){
   weeklyStory(s,t,active[t.id],events);
   personalityEvent(s,t,active[t.id],events,focus,plan,mode);
-}schoolLife(s,events,mode);for(const p of active[s.selected])progressConversion(p,events,s);burst(s,active[s.selected],.002,"week",events);encounter(s,events);rememberEvents(s,events);s.week++;const date=dateLabel(s);s.calendarWeek++;
+}schoolLife(s,events,mode);relationship(s,events);for(const p of active[s.selected])progressConversion(p,events,s);burst(s,active[s.selected],.002,"week",events);encounter(s,events);rememberEvents(s,events);s.week++;const date=dateLabel(s);s.calendarWeek++;
  const after=trainingSnapshot(s), old=new Map(before.rows.map(p=>[p.id,p]));const players=after.rows.map(p=>{const prev=old.get(p.id);const changes=[...AB.map(k=>({key:k,before:prev.ratings[k],after:p.ratings[k],delta:p.ratings[k]-prev.ratings[k]})),...(p.pitch&&prev.pitch?Object.keys(p.pitch).map(k=>({key:k,before:prev.pitch[k],after:p.pitch[k],delta:p.pitch[k]-prev.pitch[k]})):[])].filter(x=>x.delta!==0);return {id:p.id,name:p.name,grade:p.grade,changes};});
  const report={year:s.year,week:s.week,date,focus:mode==='auto'?'auto':focus,mode,weeks:1,events,phases,metrics:after.metrics.map((m,i)=>({...m,before:before.metrics[i].current,delta:m.current-before.metrics[i].current})),players};
  if(!Array.isArray(s.trainingLog))s.trainingLog=[];s.trainingLog.push(report);s.trainingLog=s.trainingLog.slice(-48);return report;
@@ -79,7 +79,7 @@ export function nextRound(s,watch=false){if(s.pending)return s.pending;if(!['loc
 export function beginLive(s){if(!s.pending)throw Error('試合がありません');const m=s.pending;return liveGame(s,m,m.index,{starters:starters(s,m)});}
 export function finishLive(s,g){const m=s.pending;if(!m||g.index!==m.index||g.teams[0]!==m.away||g.teams[1]!==m.home)throw Error('試合不一致');const winner=commit(s,m,g);if(!winner){m.index=s.serial++;return false;}s.queue.out[m.group].push(winner);s.pending=null;return true;}
 export function advanceAfterSummer(s){if(!['summerDone','done'].includes(s.phase)||s.season!=='summer')throw Error('夏大会未終了');s.baton=null;passBaton(s);finishSummer(s);}
-export function nextYear(s){if(s.phase!=='done'||s.season!=='winter')throw Error('春大会未終了');const cohort=Object.values(s.players).filter(p=>p.grade===3).map(p=>playerScore(p));s.year++;const ec=eventConfig(s),events=[];s.yearStatsYear=s.year;s.yearStats={};s.yearStatsPartial=false;s.lastBox=null;for(const t of schools){const ps=Object.values(s.players).filter(p=>p.team===t.id);for(const p of ps){if(p.grade===3){if(t.id===s.selected)s.graduates.push({id:p.id,name:p.name,year:s.year-1,star:p.star,identity:p.identity,potential:{...p.potential},pitchPotential:p.pitchPotential&&{...p.pitchPotential},bats:p.bats,throws:p.throws,trajectory:p.trajectory,ratings:{...p.ratings},pitch:p.pitch?{...p.pitch}:null,positions:{...p.positions},stories:p.stories??[],twoWay:p.twoWay===true,grade:p.grade,entry:p.entry,type:p.type,talent:p.talentEvent===true,score:playerScore(p),cohortRank:1+cohort.filter(v=>v>playerScore(p)).length,cohortSize:cohort.length,stats:s.stats[p.id]??empty()});delete s.players[p.id];const i=Number(p.id.split('-').at(-1));const n=makePlayer(t,s.year,i,1,s.seed);const er=rng(hash(`${s.seed}/talent/${n.id}`));if(eventRoll(er,ec.talent)){const e=talentPlayer(n,er);if(e&&t.id===s.selected)events.push({...e,team:t.id,year:s.year,date:`${s.year}年目 4月 第1週`});}s.players[n.id]=n;delete s.stats[p.id];}else{p.grade++;p.age++;p.active=true;}}const l=s.lineups[t.id]??{};for(const k of Object.keys(l)){if(Array.isArray(l[k])&&k!=='order')l[k]=l[k].filter(id=>s.players[id]);else if(typeof l[k]==='string'&&!['dh'].includes(k)&&!s.players[l[k]])delete l[k];}}s.week=0;s.calendarWeek=0;s.trainingLog=[];s.phase='training';s.season='summer';s.bracket=[];s.log=[];s.last=null;s.qualified=false;s.champion=null;s.starts={};s.queue=null;s.pending=null;s.springField=[];rebirth(s);spring32(s);
+export function nextYear(s){if(s.phase!=='done'||s.season!=='winter')throw Error('春大会未終了');const cohort=Object.values(s.players).filter(p=>p.grade===3).map(p=>playerScore(p));const incoming=prestige(s).bonus;s.year++;s.exhibitionYear={};const ec=eventConfig(s),events=[];s.yearStatsYear=s.year;s.yearStats={};s.yearStatsPartial=false;s.lastBox=null;for(const t of schools){const ps=Object.values(s.players).filter(p=>p.team===t.id);for(const p of ps){if(p.grade===3){if(t.id===s.selected)s.graduates.push({id:p.id,name:p.name,year:s.year-1,star:p.star,identity:p.identity,potential:{...p.potential},pitchPotential:p.pitchPotential&&{...p.pitchPotential},bats:p.bats,throws:p.throws,trajectory:p.trajectory,ratings:{...p.ratings},pitch:p.pitch?{...p.pitch}:null,positions:{...p.positions},stories:p.stories??[],twoWay:p.twoWay===true,grade:p.grade,entry:p.entry,type:p.type,talent:p.talentEvent===true,score:playerScore(p),cohortRank:1+cohort.filter(v=>v>playerScore(p)).length,cohortSize:cohort.length,friendly:s.exhibition?.[p.id],stats:s.stats[p.id]??empty()});delete s.players[p.id];const i=Number(p.id.split('-').at(-1));const n=makePlayer(t,s.year,i,1,s.seed);if(t.id===s.selected)recruitBoost(n,incoming);const er=rng(hash(`${s.seed}/talent/${n.id}`));if(eventRoll(er,ec.talent)){const e=talentPlayer(n,er);if(e&&t.id===s.selected)events.push({...e,team:t.id,year:s.year,date:`${s.year}年目 4月 第1週`});}s.players[n.id]=n;delete s.stats[p.id];if(s.exhibition)delete s.exhibition[p.id];}else{p.grade++;p.age++;p.active=true;}}const l=s.lineups[t.id]??{};for(const k of Object.keys(l)){if(Array.isArray(l[k])&&k!=='order')l[k]=l[k].filter(id=>s.players[id]);else if(typeof l[k]==='string'&&!['dh'].includes(k)&&!s.players[l[k]])delete l[k];}}s.week=0;s.calendarWeek=0;s.trainingLog=[];s.phase='training';s.season='summer';s.bracket=[];s.log=[];s.last=null;s.qualified=false;s.champion=null;s.starts={};s.queue=null;s.pending=null;s.springField=[];rebirth(s);spring32(s);
 events.splice(0,events.length,...events.filter(e=>!s.players[e.id]?.rebornFrom));s.lastGrowthEvents=events;rememberEvents(s,events);s.retries={};delete s.conditionWeek;delete s.matchRetry;}
 export function saveLineup(s,order,field,rotation,middle,closer){const ps=ownRoster(s).filter(p=>p.active);const pos=['C','1B','2B','3B','SS','LF','CF','RF','P'];if(order.length!==9||new Set(order).size!==9||order.some(x=>!pos.includes(x)))throw Error('打順の守備位置は重複不可');const ids=Object.values(field).filter(Boolean),pitchIds=[...rotation,...middle,...(closer?[closer]:[])].filter(Boolean);if(new Set(ids).size!==ids.length||ids.some(id=>!ps.some(p=>p.id===id)))throw Error('野手の重複・無効選手');for(const [k,id] of Object.entries(field))if(id&&!ps.some(p=>p.id===id&&p.positions[k]))throw Error('守備適性なし');if(new Set(pitchIds).size!==pitchIds.length||pitchIds.some(id=>!ps.some(p=>p.id===id&&p.pitch)))throw Error('投手起用の重複・無効選手');s.lineups[s.selected]={dh:'off',...field,order:order.map(x=>x==='P'?'DH':x),rotation:rotation.filter(Boolean),middle:middle.filter(Boolean),closer:closer||null};}
 export function ownRoster(s){return Object.values(s.players).filter(p=>p.team===s.selected);}
@@ -519,7 +519,7 @@ export function spring32(s,initial=false){
  const pros=Object.values(createNPB()).filter(p=>!names.has(norm(p.name)));
  const pool=[...special32.filter(a=>!names.has(norm(a[0])))];
  for(let i=0;i<20&&pros.length;i++)pool.push(pros.splice(Math.floor(rand()*pros.length),1)[0]);
- const home=rand()<.10;
+ const home=rand()<(s.admission==='off'?0:s.admission==='normal'?.10:1/3);
  const used=new Set();
  while(pool.length){
    const row=pool.splice(Math.floor(rand()*pool.length),1)[0],name=norm(row.name||row[0]);
@@ -640,4 +640,76 @@ export function recoveryPractice(s,focus){
  nextRound(s);
  report.recovery=true;
  return report;
+}
+
+export function regionOf(team){
+ return districts.find(([,prefs])=>prefs.includes(school(team).pref))?.[0]??'その他';
+}
+export function prestige(s){
+ const base=school(s.selected).power;
+ let score=base;
+ for(const h of s.history){
+  const win=Number(h.ownWins)||0;
+  score=clamp(score+(h.ownChampion?(h.season==='autumn'?5:12):h.qualified?4:win?1:-1)+Math.min(win,4),30,100);
+ }
+ const i=[48,55,62,70,80].filter(n=>score>=n).length;
+ return {score,label:['F 弱小','E 新興','D 中堅','C 有力','B 強豪','A 名門'][i],bonus:Math.max(0,Math.round((Math.min(score,86)-base)*.65))+[0,0,1,2,4,7][i]};
+}
+function recruitBoost(p,bonus){
+ const keys=[...AB,...(p.pitch?PITCH_FOCUS:[])];
+ for(const k of keys){
+  const now=AB.includes(k)?p.ratings:p.pitch,cap=AB.includes(k)?p.potential:p.pitchPotential;
+  const n=Math.round(bonus/(k==='velocity'?3:k==='break'?5:1));
+  cap[k]=Math.min(ceiling(k),cap[k]+n);
+  now[k]=Math.min(cap[k],now[k]+n);
+ }
+}
+function relationship(s,events){
+ const r=rng(hash(s.seed+'/bond/'+s.year+'/'+s.week)),roll=r();
+ if(roll>=.15)return;
+ const available=ownRoster(s).filter(p=>p.active&&growthOptions(p).length);
+ if(!available.length)return;
+ const choose=a=>a[Math.floor(r()*a.length)];
+ const lead=available.find(p=>p.id===s.focusId)??choose(available);
+ const give=(p,msg,amount)=>{
+  const x=choose(growthOptions(p));if(!x)return;
+  improve(s,p,x,'bond',msg,amount,events);events.unshift(events.pop());
+ };
+ if(roll<.05)give(lead,'監督と居残り練習。フォームを見直した',2);
+ else if(roll<.10)give(choose(available),manager(s).name+'と練習ノートを読み返し、課題を克服',2);
+ else {
+  const pair=rivalInfo(s);
+  const internal=s.players[s.inside];
+  const other=internal?.active&&internal!==lead&&(!pair||r()<.5)?internal:pair?.other;
+  const actor=other===internal?lead:pair?.actor;
+  if(!actor||!other||!other.active||!growthOptions(actor).length||!growthOptions(other).length)return;
+  give(other,actor.name+'との勝負で成長',1);
+  give(actor,other.name+'と真剣勝負。互いに一歩前進',1);
+ }
+}
+export function friendly(s,opponent){
+ if(s.phase!=='training'||s.pending||s.calendarWeek>=trainingEnd(s)||!school(opponent)||opponent===s.selected)throw Error('練習試合を組めません');
+ const m=makeMatch(s,s.selected,opponent,'練習試合','friendly');
+ const log=s.log;
+ s.log=[];
+ try{automatic(s,m)}finally{s.log=log}
+ for(const [id,st] of Object.entries(s.lastBox.stat)){
+  if(s.players[id].team!==s.selected)continue;
+  for(const dest of [s.exhibition??={},s.exhibitionYear??={} ]){
+   const d=dest[id]??=empty();
+   for(const k of ['b','p','f'])st[k].forEach((v,i)=>d[k][i]+=v);
+  }
+ }
+ s.week++;s.calendarWeek++;
+ return s.lastBox;
+}
+export function recordSplit(total,practice,mode){
+ if(mode==='all')return total;
+ if(mode==='practice')return practice??{};
+ const result={};
+ for(const [id,x] of Object.entries(total)){
+  const row=result[id]=empty();
+  for(const k of ['b','p','f'])x[k].forEach((v,i)=>row[k][i]=v-(practice?.[id]?.[k]?.[i]??0));
+ }
+ return result;
 }
