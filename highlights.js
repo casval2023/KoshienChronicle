@@ -1,4 +1,4 @@
-import {eventConfig, gameHighlight, playEffect, rankEvents, skillLabels} from './chronicle-events.js?v=032';
+import {eventConfig, gameHighlight, playEffect, rankEvents, skillLabels} from './chronicle-events.js?v=033';
 
 const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, c =>
   ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[c]));

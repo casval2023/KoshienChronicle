@@ -33,3 +33,50 @@
   .school-heading{padding:10px;margin:0 0 6px}
   .calendar h2{font-size:17px}
 }
+
+#repeat33,#meet33,#mirai33{width:100%;margin-bottom:6px;min-height:39px}
+#meet33,#mirai33{background:linear-gradient(105deg,#652887,#b52045);color:white;border:1px solid #ffcf75}
+#manager32{font-size:13px;padding:5px 9px;line-height:1.36;overflow-wrap:anywhere}
+#manager32 b{color:#075856}
+.practice-mode details>summary{cursor:pointer;padding:5px}
+.practice-mode .guide{padding:1px 6px}
+.practice-mode .calendar,.rebuild{margin:5px 0;padding:9px}
+.practice-mode .calendar h2,.rebuild h2{font-size:16px;margin:0 0 5px}
+.practice-mode .calendar p{margin:6px 0}
+.practice-mode #undo32{font-size:12px;min-height:30px;padding:3px 8px}
+.rebuild button{min-height:39px}
+@media(max-width:679px){
+ .practice-mode .compact-practice{gap:6px;padding:8px}
+ .practice-mode .practice-main{grid-row:1}
+ .practice-mode .practice-side{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+ .practice-side .panel-heading,.practice-side .weak-line{display:none}
+ .practice-side .mini-team,.practice-side .latest-summary{grid-column:1/-1;margin:0}
+ .practice-side .latest-summary{grid-row:2;min-height:35px;padding:3px 6px}
+ .practice-side .info-actions{margin:0;gap:3px}
+ .practice-side .info-actions button{font-size:11px;padding:3px;min-height:35px;white-space:normal}
+ .practice-side .mini-team>div{padding:3px 7px}
+ .practice-side .mini-team b{font-size:15px}
+ .compact-grid{margin:5px 0;gap:4px}
+ .practice-mode .compact-grid button{min-height:44px;padding:3px}
+ .practice-mode .calendar-track{margin:5px 0}
+ .practice-mode .calendar-track span{font-size:10px;padding:4px 1px}
+ .practice-mode .guide{font-size:12px}
+}
+@media(max-height:720px) and (max-width:679px){
+ .practice-mode header{display:none}
+ .practice-mode .school-heading h1{margin:0;font-size:16px}
+ .practice-mode .school-heading{padding:2px 8px}
+ .practice-mode .compact-grid button{min-height:39px}
+ #manager32{font-size:12px;padding:3px 6px}
+}
+
+
+.fold33{margin:5px 0;border:1px solid #385669;border-radius:8px;padding:0 8px}
+.fold33>summary{padding:10px 1px;cursor:pointer;color:#ffdb91;font-weight:700}
+.records33,.school-stats .scroll{max-height:clamp(155px,34dvh,410px);overflow:auto}
+@media(max-width:679px){body:not(.practice-mode) .main-nav{gap:3px;flex-wrap:nowrap}
+body:not(.practice-mode) .main-nav button{padding:5px 2px;flex:1 1 0;font-size:11px;white-space:nowrap;min-width:0}
+body:not(.practice-mode) .school-heading{padding:6px 9px;margin:4px 0}
+body:not(.practice-mode) .school-heading h1{font-size:18px;margin:2px 0}
+body:not(.practice-mode) main>section{padding:8px;margin:5px 0}
+body:not(.practice-mode) main>section h2{font-size:16px;margin:4px 0}}
