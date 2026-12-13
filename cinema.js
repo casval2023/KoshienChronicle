@@ -1,4 +1,4 @@
-import {esc} from './chronicle-ui.js?v=034';
+import {esc} from './chronicle-ui.js?v=035';
 import {gameHighlight,rankEvents,skillLabels} from './chronicle-events.js?v=034';
 
 const frame=(photo,label,title,detail,ms=1050,style='fire',cue='hit')=>
@@ -160,11 +160,13 @@ export function gameReel(g,s,fast) {
     }
   }
   frames.push(frame('stadium',stage,'試合終了','',780,'dark','siren'));
-  const championship=won&&final;
-  frames.push(frame(championship?'flag':won?'win':'loss',stage,championship?'全国制覇！':won?'勝利！':final?'準優勝':'敗退',score,championship?2300:1500,championship?'rainbow':won?'gold':'quiet',won?'win':'sad'));
+  const worldFinal=stage==='世界大会・決勝', sendoff=stage==='大学日本代表・壮行試合';
+  const championship=won&&(final||worldFinal);
+  frames.push(frame(championship?'flag':won?'win':'loss',stage,championship?(worldFinal?'世界制覇！':'全国制覇！'):won?'勝利！':sendoff?'世界大会へ':(worldFinal||final)?'準優勝':'敗退',score,championship?2300:1500,championship?'rainbow':won?'gold':'quiet',won?'win':'sad'));
   const best=gameHighlight(g,s.selected)?.best;
   if(won&&best)frames.push(frame(best.p[2]&&best.p[7]>=best.b[3]?'pitch':'bat','この試合の MVP',g.names[best.id],best.p[2]&&best.p[7]>=best.b[3]?best.p[7]+'奪三振 ／ '+best.p[8]+'失点':best.b[3]+'安打 ／ '+best.b[11]+'打点',1220,'gold','rush'));
-  if(s.season==='summer'&&(!won||final)){
+  if(won&&final&&s.season==='summer')frames.push(frame('flag','日本代表に選出','世界への招待状','大学日本代表との壮行試合へ',1900,'prism','rush'));
+  if(s.season==='summer'&&!sendoff&&stage!=='練習試合'&&(!won||worldFinal)){
     const seniors=Object.values(s.players).filter(p=>p.grade===3&&p.team===s.selected);
     const star=seniors.sort((a,b)=>impact(b)-impact(a))[0];
     function impact(p){const st=s.stats[p.id];return st?st.b[3]+st.p[7]+st.b[6]*3:0;}

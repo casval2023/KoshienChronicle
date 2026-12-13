@@ -87,3 +87,22 @@ body:not(.practice-mode) main>section h2{font-size:16px;margin:4px 0}}
 .skills34{grid-column:1/-1;text-align:center;font-size:12px;color:#ffdf97;letter-spacing:0;line-height:1.25}
 #friendly34{background:#186457}
 @media(max-width:420px){.practice-mode .training-foot button{padding:5px 2px;font-size:12px}.skills34{font-size:11px}}
+
+.world35{border:1px solid #dfbc77;background:linear-gradient(115deg,#25345b,#112139 60%,#543348);margin:8px 0;color:#ffe6a9;padding:12px}.world35 p{margin:5px 0}
+.cap35{display:flex;align-items:center;justify-content:space-between;margin:5px 0}
+.cap35 button{padding:3px 8px;min-height:30px;font-size:12px}
+#grid35,#bench35{border-radius:7px;overflow:hidden;background:#0c2333}
+#bench35{overflow:auto;max-height:clamp(68px,15dvh,155px);padding:3px 0}
+#bench35>small{padding-left:8px}
+#grid35 .unit35,#bench35 .unit35{display:grid;grid-template-columns:18px 24px minmax(63px,1fr) repeat(7,minmax(21px,8%));align-items:center;gap:1px;border:0;border-bottom:1px solid #385065;border-radius:0;padding:2px;width:100%;min-height:34px;font-size:12px;background:#153247;text-align:center;color:white;font-variant-numeric:tabular-nums}
+#grid35.stat35 .unit35,#bench35.stat35 .unit35{grid-template-columns:18px 24px minmax(63px,1fr) 15% repeat(3,11%)}
+#grid35 .head35{color:#fed389;background:#091d30;min-height:23px;font-size:11px}
+#grid35 .picked35{background:#655132;box-shadow:inset 0 0 0 2px #ffd580}
+.unit35 strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;padding-left:3px}
+.unit35 strong small{margin-left:4px;font-size:10px}
+.unit35 i{font-style:normal;font-weight:800;color:#142a3d;border-radius:4px;padding:3px 0;background:#b4c1d3}
+.unit35 .gradeS{background:#ff94ca}.unit35 .gradeA{background:#ffa091}.unit35 .gradeB{background:#ffc46b}.unit35 .gradeC{background:#f4e385}.unit35 .gradeD{background:#8ee4ae}.unit35 .gradeE{background:#91cffd}
+#info35{font-size:12px;background:#244458;padding:6px 8px;margin:4px 0;border-radius:6px;min-height:46px}
+#info35 .pos-badge,.unit35 .pos-badge{min-width:18px;width:21px;font-size:12px;padding:2px}
+#lineupForm .line-actions{position:sticky;bottom:0;padding:5px 0;background:#122f40;z-index:2}
+@media(max-height:720px){#grid35 .unit35,#bench35 .unit35{min-height:29px;padding:1px 2px}#bench35{max-height:75px}}
