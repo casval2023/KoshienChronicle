@@ -109,8 +109,8 @@ body:not(.practice-mode) main>section h2{font-size:16px;margin:4px 0}}
 
 .brief40{font-size:12px;color:#ffe3a0;line-height:1.35}
 #quick40{width:100%;padding:3px 6px;font-size:12px;min-height:30px}
-#swap40{padding:8px;background:#193b52;border:1px solid #f3cc82;border-radius:9px}
-#swap40 button{font-size:12px;padding:4px 7px}
+
+
 .chip40{display:inline-block;text-align:center;min-width:26px;padding:3px;border-radius:4px;font-size:12px;font-style:normal;font-weight:bold;background:#bdc9d4;color:#142a3d}
 .chip40.gradeS{background:#ff94ca}.chip40.gradeA{background:#ffa091}.chip40.gradeB{background:#ffc46b}.chip40.gradeC{background:#f4e385}.chip40.gradeD{background:#8ee4ae}.chip40.gradeE{background:#91cffd}
 .pitch40{display:flex;gap:2px;margin:3px 0}
@@ -138,3 +138,9 @@ body:not(.practice-mode) main>section h2{font-size:16px;margin:4px 0}}
 .warning42{background:#fff0da;color:#962b0e;font-size:11px;font-weight:bold;line-height:1.45;padding:3px 6px;border-radius:5px;white-space:normal}
 .unit35.unfit42 .pos-badge{position:relative;overflow:visible;outline:2px solid #ff602e}
 .unfit42 .pos-badge:after{content:"!";position:absolute;right:-6px;top:-5px;border-radius:50%;background:#b9260b;color:white;font:bold 11px/13px sans-serif;width:13px;text-align:center}
+
+#grid35 .unit35 .pos-badge{display:grid;place-items:center;min-height:25px;width:24px;cursor:pointer}
+#grid35 .unit35.guard43{background:#175465}
+#grid35 .guard43 .pos-badge{outline:2px solid #fff;box-shadow:0 0 0 4px #11dacc;color:#102638;background:#78fff1}
+#auto43{font-size:11px;padding:3px 6px}
+#player40,#convertId{max-width:100%;min-width:0;font-size:13px}
