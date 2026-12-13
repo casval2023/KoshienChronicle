@@ -1,4 +1,4 @@
-import {esc} from './chronicle-ui.js?v=045';
+import {esc} from './chronicle-ui.js?v=046';
 import {gameHighlight,rankEvents,skillLabels} from './chronicle-events.js?v=045';
 
 const frame=(photo,label,title,detail,ms=1050,style='fire',cue='hit')=>

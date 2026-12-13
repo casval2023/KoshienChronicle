@@ -1,5 +1,5 @@
 import {eventConfig,eventRoll,awakenPlayer,talentPlayer,rememberEvents} from './chronicle-events.js?v=045';
-import {schools,alumni,surname} from './schools.js?v=030';import {AB} from './roster.js?v=030';import {skills45,effective45,rng,hash,clamp,simulateGame,liveGame,verifyGame,selectLineup,empty} from './engine.js?v=045';
+import {schools,alumni,surname} from './schools.js?v=030';import {AB} from './roster.js?v=030';import {skills45,effective45,rng,hash,clamp,simulateGame,liveGame,verifyGame,selectLineup,empty} from './engine.js?v=046';
 const positions=['CF','2B','SS','3B','1B','C','LF','RF','C','SS','CF','1B','P','P','P','P','P','P'];
 const given='翔 悠斗 陸 大輝 蓮 翼 智也 颯太 海斗 遼 拓真 健太 悠真 蒼 太一'.split(' ');
 const school=id=>schools.find(x=>x.id===id)??generatedSchool(id);export const getSchool=school;
@@ -70,7 +70,7 @@ function starters(s,m){return Object.fromEntries([m.away,m.home].map(t=>[t,selec
 function makeMatch(s,a,b,stage,group){return {away:a,home:b,stage,group,index:s.serial++,round:1};}
 function commit(s,m,g){verifyGame(g);if(g.winner===null)return null;const winner=g.teams[g.winner];
  if(winner===s.selected&&m.stage!=='練習試合')s.officialWins=(s.officialWins??0)+1;
- if(g.teams.includes(s.selected)&&['national','spring'].includes(s.phase)&&s.bracket.length<=4)s.topFour=true;for(const t of g.teams)s.starts[t]=(s.starts[t]??0)+1;if(g.teams.includes(s.selected)){s.last={stage:m.stage,teams:g.teamNames,score:g.score,innings:g.innings,players:Object.entries(g.stat).filter(([id])=>s.players[id]?.team===s.selected).map(([id,st])=>({id,name:s.players[id].name,b:st.b,p:st.p})),events:g.events.slice(-15).map(e=>({inning:e[0],half:e[1],bat:g.names[g.participants[e[4]]],code:e[6],pos:e[11]?.pos}))};const {frames,...box}=g;s.lastBox=box;matchGrowth(s,g);if(s.yearStatsYear!==s.year){s.yearStatsPartial=Object.keys(s.stats).length>0;s.yearStatsYear=s.year;s.yearStats={};}for(const [id,st] of Object.entries(g.stat)){if(s.players[id]?.team!==s.selected)continue;let dest=s.stats[id]??(s.stats[id]=empty()),annual=s.yearStats[id]??(s.yearStats[id]=empty());for(const k of ['b','p','f'])st[k].forEach((v,i)=>{dest[k][i]=(dest[k][i]??0)+v;annual[k][i]=(annual[k][i]??0)+v;});}}s.log.push({season:s.season,stage:m.stage,a:school(m.away).name,b:school(m.home).name,score:g.score,winner:school(winner).name,winnerId:winner,own:g.teams.includes(s.selected)});return winner;}
+ if(g.teams.includes(s.selected)&&['national','spring'].includes(s.phase)&&s.bracket.length<=4)s.topFour=true;for(const t of g.teams)s.starts[t]=(s.starts[t]??0)+1;if(g.teams.includes(s.selected)){s.last={stage:m.stage,teams:g.teamNames,score:g.score,innings:g.innings,players:Object.entries(g.stat).filter(([id])=>s.players[id]?.team===s.selected).map(([id,st])=>({id,name:s.players[id].name,b:st.b,p:st.p})),events:g.events.slice(-15).map(e=>({inning:e[0],half:e[1],bat:g.names[g.participants[e[4]]],code:e[6],pos:e[11]?.pos}))};const {frames,...box}=g;s.lastBox=box;s.last.growth=matchGrowth(s,g);if(s.yearStatsYear!==s.year){s.yearStatsPartial=Object.keys(s.stats).length>0;s.yearStatsYear=s.year;s.yearStats={};}for(const [id,st] of Object.entries(g.stat)){if(s.players[id]?.team!==s.selected)continue;let dest=s.stats[id]??(s.stats[id]=empty()),annual=s.yearStats[id]??(s.yearStats[id]=empty());for(const k of ['b','p','f'])st[k].forEach((v,i)=>{dest[k][i]=(dest[k][i]??0)+v;annual[k][i]=(annual[k][i]??0)+v;});}}s.log.push({season:s.season,stage:m.stage,a:school(m.away).name,b:school(m.home).name,score:g.score,winner:school(winner).name,winnerId:winner,own:g.teams.includes(s.selected)});return winner;}
 function automatic(s,m){
  if(![m.away,m.home].includes(s.selected)&&(generatedSchool(m.away)||generatedSchool(m.home))&&s.phase==='local'&&s.local[m.group].length>2){
   const power=id=>generatedSchool(id)?.power??analysis40(s,id).power;
@@ -662,7 +662,7 @@ function matchGrowth(s,g){
  }
  if(mvp&&best>0){const x=growthOptions(mvp)[0];if(x)improve(s,mvp,x,'mvp','自校の殊勲選手',1,events);}
  gameLearn45(s,g,events);burst(s,played,.01,g.id,events);rememberEvents(s,events);
- s.last.growth={changes,events};
+ return {changes,events,mvp:best>0?mvp?.name:null};
 }
 
 export function afterLoss(s){
@@ -831,7 +831,7 @@ export function playWorld(s,finished=null){
  }
  if(g.winner===null)throw Error('決着がつきませんでした');
  const won=g.winner===0;
- const learned=[];gameLearn45(s,g,learned);rememberEvents(s,learned);g.learned45=learned;
+ g.growth46=matchGrowth(s,g);
  const rec={stage,rival,score:g.score,won,others:[]};
  w.games.push(rec);
  if(w.step===4||(!won&&w.step>0)){
