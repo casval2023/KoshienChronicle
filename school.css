@@ -150,3 +150,13 @@ body:not(.practice-mode) main>section h2{font-size:16px;margin:4px 0}}
 .plans44 button{font-size:12px;padding:7px 9px}
 .row44{display:flex;align-items:center;justify-content:space-between;gap:5px;font-size:13px;padding:4px 0;border-bottom:1px solid #829bb844}
 .row44 button{flex:none}
+
+.board45{min-width:0;width:100%;font-variant-numeric:tabular-nums}
+.board45 .row45{display:grid;grid-template-columns:15px 21px minmax(0,1fr) repeat(7,8%);gap:1px;align-items:center;text-align:center;width:100%;padding:4px 1px;min-height:29px;background:#153247;color:white;border:0;border-bottom:1px solid #36566c;border-radius:0;font-size:11px}
+.board45 .row45 b{text-align:left;overflow-wrap:anywhere;padding-left:2px}
+.board45 .head45{background:#091d30;color:#fed389}
+.board45 .chip40,.unit35 i{min-width:0;font-size:clamp(10px,2.8vw,12px);padding:3px 0}
+.board45 .pos-badge{min-width:18px;font-size:11px;padding:2px}
+.sub45{font-size:11px;padding:3px 3px 7px}
+.skill45{display:inline-block;color:#ffde80;background:#3b3328;border:1px solid #9d804b;border-radius:5px;margin:3px;padding:3px 5px;font-size:11px}
+.ce-skill45{border-color:#ffcf52;background:linear-gradient(115deg,#473121,#183955)}
