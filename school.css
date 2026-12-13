@@ -144,3 +144,9 @@ body:not(.practice-mode) main>section h2{font-size:16px;margin:4px 0}}
 #grid35 .guard43 .pos-badge{outline:2px solid #fff;box-shadow:0 0 0 4px #11dacc;color:#102638;background:#78fff1}
 #auto43{font-size:11px;padding:3px 6px}
 #player40,#convertId{max-width:100%;min-width:0;font-size:13px}
+
+.plans44{margin:8px 0;display:grid;gap:6px}
+.plans44 .bar{display:flex;flex-wrap:wrap;gap:5px}
+.plans44 button{font-size:12px;padding:7px 9px}
+.row44{display:flex;align-items:center;justify-content:space-between;gap:5px;font-size:13px;padding:4px 0;border-bottom:1px solid #829bb844}
+.row44 button{flex:none}
