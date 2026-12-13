@@ -1,8 +1,8 @@
-import {reel,practiceReel,gameReel,opening} from './cinema.js?v=035';
+import {reel,practiceReel,gameReel,opening} from './cinema.js?v=042';
 import {banner,trainingBanner,matchBanner,isFinal,preview} from './highlights.js?v=034';
 import {eventConfig,eventSettingsHTML,bindEventSettings,eventCards,rankEvents,gameCelebration,playEffect} from './chronicle-events.js?v=034';
-import {mountLive,boxScore,lineupSummary} from './chronicle-ui.js?v=035';
-import {schools} from './schools.js?v=030';import {rivalInfo,coachInfo,form,specialty,operate,traitHints,campCourses,campAvailable,runCamp,freshmanProfile,storyRates,createSchoolState,train,trainPeriod,trainingPlan,setTrainingPlan,trainingAptitude,startTournament,nextRound,nextYear,ownRoster,getSchool,renameOwnPlayer,migrateHiddenNames,migrateNewSchools,trainingSnapshot,migrateCalendar,dateLabel,trainingEnd,advanceAfterSummer,beginLive,finishLive,saveLineup,growthPhaseConfig,playerScore} from './school-engine.js?v=041';import {AB,POS_JP} from './roster.js?v=030';import {selectLineup,metrics,CODES} from './engine.js?v=035';
+import {mountLive,boxScore,lineupSummary} from './chronicle-ui.js?v=042';
+import {schools} from './schools.js?v=030';import {rivalInfo,coachInfo,form,specialty,operate,traitHints,campCourses,campAvailable,runCamp,freshmanProfile,storyRates,createSchoolState,train,trainPeriod,trainingPlan,setTrainingPlan,trainingAptitude,startTournament,nextRound,nextYear,ownRoster,getSchool,renameOwnPlayer,migrateHiddenNames,migrateNewSchools,trainingSnapshot,migrateCalendar,dateLabel,trainingEnd,advanceAfterSummer,beginLive,finishLive,saveLineup,growthPhaseConfig,playerScore} from './school-engine.js?v=042';import {AB,POS_JP} from './roster.js?v=030';import {selectLineup,metrics,CODES} from './engine.js?v=042';
 const KEY='koshien-chronicle-v1:'+location.pathname.replace(/index\.html$/,'');let s=null,tab='home',editId=null,potentialKey='contact';const app=document.querySelector('#app'),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const options=(arr,val)=>arr.map(([v,n])=>`<option value="${esc(v)}" ${v===val?'selected':''}>${esc(n)}</option>`).join('');const save=()=>localStorage.setItem(KEY,JSON.stringify({...s,teams:undefined}));const restore=x=>{if(x?.version!==1||!getSchool(x.selected)||!x.players||!Array.isArray(x.history)||!['training','local','national','done','summerDone','autumnLocal','regional','spring'].includes(x.phase))throw Error('保存形式が違います');const restored={...x,teams:schools};migrateHiddenNames(restored);migrateCalendar(restored);migrateNewSchools(restored);if(!restored.managers)spring32(restored,"restore");return initCareer(restored);};try{let x=localStorage.getItem(KEY);if(x){s=restore(JSON.parse(x));if(JSON.stringify({...s,teams:undefined})!==x)save();}}catch(e){app.textContent='保存データ読み込み失敗：'+e.message;throw e;}
 function setup(){document.body.classList.remove('practice-mode');app.innerHTML=`<section class="kc-intro">${banner({photo:'stadium',label:'高校野球  /  監督シミュレーション',title:'夏の頂点へ。',detail:'甲子園 CHRONICLE',tone:'gold'})}${guide("まずは学校を選んで監督就任","都道府県と学校を選択します。戦力が高いほど強い選手が集まります。就任後はまず総合練習を試しましょう。")}<label>都道府県<select id="pref">${options([...new Set(schools.map(x=>x.pref))].map(x=>[x,x]),'京都')}</select></label><label>学校<select id="school"></select></label><label><input type="checkbox" id="legends" checked> 歴代プロOBを初期選手に登場させる（一部校）</label>${admissionPick("boost")}<button id="pastHall">過去の監督記録</button><button id="start" class="primary">監督就任</button><p class="note">歴史的な校名・実績を参考にした架空の大会。現在の部員・実際の大会日程・選手能力ではありません。</p><p id="err"></p></section>`;const change=()=>{document.querySelector('#school').innerHTML=options(schools.filter(t=>t.pref===document.querySelector('#pref').value).map(t=>[t.id,t.name+'（戦力 '+t.power+'）']),schools.find(t=>t.name==='京都教育大学附属')?.id)};document.querySelector('#pref').onchange=change;change();document.querySelector('#pastHall').onclick=hall40;document.querySelector('#start').onclick=()=>act(()=>{s=createSchoolState(document.querySelector('#school').value,Date.now()>>>0,document.querySelector('#legends').checked,document.querySelector('#admit34').value);});}
 const labels=['ミート','パワー','走力','肩力','守備','捕球','選球眼'];const phaseLabel=()=>s.phase==='training'?({summer:'春・夏前練習',autumn:'新チーム練習',winter:'冬の練習期間'}[s.season]):({local:'夏・地方予選',national:'夏・甲子園',summerDone:'夏大会終了',autumnLocal:'秋・都道府県大会',regional:'秋・地区大会',spring:'春・甲子園',done:s.season==='summer'?'夏大会終了':'春大会終了'}[s.phase]);const avg=v=>v===null?'—':v.toFixed(3).replace(/^0/,'');function act(fn){try{fn();save();render();}catch(e){(document.querySelector('#err')??app).textContent=e.message;}}
@@ -78,8 +78,8 @@ on('storySave',()=>{
 on('trainingPlan',()=>openTrainingPlan());on('careerCards',()=>careerCards(true));on('careerNow',()=>careerCards(false));on('phaseSave',()=>{const a=document.querySelector('#phaseStart'),b=document.querySelector('#phaseContinue');if(!a.value.trim()||!b.value.trim()||![+a.value,+b.value].every(v=>Number.isFinite(v)&&v>=0&&v<=100)){document.querySelector('#err').textContent='0〜100%を入力';return;}act(()=>{s.growthPhaseSettings={start:+a.value,continue:+b.value};});});on('tournament',()=>{const remaining=trainingEnd(s)-s.calendarWeek;if(remaining>0&&!confirm(`残り${remaining}週をおまかせ練習（60%）して大会へ進みますか？`))return;checkpoint=null;act(()=>startTournament(s));if(s.phase!=='training'){const next=()=>{if(remaining>0)practiceShow(s.trainingLog.at(-1))};if(s.phase==='spring'&&s.qualified)reel(eventConfig(s),milestone40,next);else next()}});on('round',()=>{checkpoint=null;if(s.pending){openLive(true);}else {const old=s.lastBox?.id;remember('game');act(()=>nextRound(s));if(s.lastBox&&s.lastBox.id!==old)matchShow(true);else checkpoint=null;}});on('watchRound',()=>{act(()=>nextRound(s,true));if(s.pending)reel(eventConfig(s),()=>opening([getSchool(s.pending.away).name,getSchool(s.pending.home).name],s.pending.stage),()=>openLive());});on('worldOrder',openLineup);on('worldPlay',playInternational);
 on('afterSummer',()=>{const w=worldStatus(s);if(w&&!w.done&&!confirm('残る代表戦を辞退して3年生を引退させますか？'))return;checkpoint=null;act(()=>advanceAfterSummer(s));if(s.baton&&eventConfig(s).effect!=='off')popup('先輩からの継承',eventCards([s.baton],s,true));});on('nextYear',march40);on('quick40',quick40);on('hall40',hall40);on('worldLive',liveWorld40);
 on('editLineup',()=>openLineup());on('lastBox',()=>popup('最新試合詳細',growth32()+boxScore(s.lastBox)));on('statLastBox',()=>popup('最新試合詳細',boxScore(s.lastBox)));document.querySelectorAll('[data-school-stat]').forEach(b=>b.onclick=()=>{schoolStatMode=b.dataset.schoolStat;schoolSort='default';render();});document.querySelectorAll('[data-school-period]').forEach(b=>b.onclick=()=>{schoolPeriod=b.dataset.schoolPeriod;render();});if(document.querySelector('#schoolStatSort'))document.querySelector('#schoolStatSort').onchange=e=>{schoolSort=e.target.value;render();};on('backup',()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({...s,archives40:archives(false)})],{type:'application/json'}));a.download=`Koshien-Y${s.year}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);});on('import',()=>document.querySelector('#file').click());const f=document.querySelector('#file');if(f)f.onchange=async()=>{try{let x=restore(JSON.parse(await f.files[0].text()));if(confirm('現在の保存を置き換えますか？'))act(()=>{preserve(x.archives40??[]);delete x.archives40;checkpoint=null;s=x;localStorage.removeItem(KEY+':pitches')});}catch(e){(document.querySelector('#err')??app).textContent=e.message;}};on('reset',()=>{if(confirm('監督の戦績・歴代最高記録を残して、現在のゲームを初期化しますか？')){try{preserve()}catch(e){alert('記録の保存に失敗。初期化を中止します。'+e.message);return}localStorage.removeItem(KEY+':pitches');localStorage.removeItem(KEY);s=null;checkpoint=null;tab='home';setup();}});}
-function lineupEditor(ps,l){const cfg=s.lineups[s.selected]??{};return `<section class="lineup-summary"><div class="panel-heading"><h2>スターティングオーダー</h2><button id="editLineup" class="primary">采配編集</button></div><details class="fold33"><summary>打順・守備・投手起用を見る</summary><div class="lineup-columns"><div>${lineupSummary(s,l)}</div><div class="pitch-summary"><b>投手起用</b><p>次の先発：${esc(s.players[l.starter].name)}</p><small>先発ローテーション</small><div>${(cfg.rotation??[]).map((id,i)=>`<div>${i+1}. ${esc(s.players[id]?.name??'—')}</div>`).join('')||'自動'}</div><small>中継ぎ・抑え</small><div>${(cfg.middle??[]).map(id=>esc(s.players[id]?.name??'—')).join('、')||'自動'}</div><div>抑え：${esc(s.players[cfg.closer]?.name??'自動')}</div></div></div></details></section>`;}
-function openLineup(){const ps=ownRoster(s).filter(p=>p.active),l=selectLineup(s,s.selected,(s.starts?.[s.selected]??0)+1),cfg=s.lineups[s.selected]??{},pitchers=ps.filter(p=>p.pitch),order=(cfg.order??l.slots.map(x=>x.pos)).map(x=>x==='DH'?'P':x),opt=(players,v,auto='自動')=>options([['',auto],...players.map(p=>[p.id,`${p.name}（${p.grade}年）`])],v??'');const form=`<form id="lineupForm"><div class="line-tabs"><button type="button" class="primary" data-line-tab="board">オーダー</button><button type="button" data-line-tab="pitch">投手起用</button></div><div data-line-panel="board"><div class="cap35"><b>先発メンバー</b><button type="button" id="mode35">成績を見る</button></div><div id="grid35"></div><div id="swap40" hidden></div><div id="info35"></div><div id="bench35"></div></div><div hidden>${positions.map(pos=>`${pos==='P'?'':`<select data-field="${pos}">${opt(ps.filter(x=>x.positions[pos]),cfg[pos])}</select>`}<input data-order="${pos}" value="${order.indexOf(pos)+1}">`).join('')}</div><div data-line-panel="pitch" hidden><details class="fold33" open><summary>投手能力一覧</summary>${pitcherTable(ps)}</details><p class="note">球速 ／ 制球 ／ スタミナ ／ 変化量。空欄は自動。</p>${[['rotation','先発',6],['middle','中継',5]].map(([key,label,n])=>`<h3>${key==='rotation'?'先発ローテーション':'中継ぎ'}</h3><div class="pitch-grid">${Array.from({length:n},(_,i)=>`<label>${label}${i+1}<select data-${key}>${opt(pitchers,cfg[key]?.[i])}</select></label>`).join('')}</div>`).join('')}<label>抑え<select id="closer">${opt(pitchers,cfg.closer)}</select></label></div><p class="line-error" role="alert" id="lineError"></p><div class="line-actions"><button type="submit" class="primary">采配を保存</button><button type="button" id="autoLine">全て自動</button></div></form>`;popup('オーダー編成',form,d=>{const f=d.querySelector('form'),os=[...f.querySelectorAll('[data-order]')];pitchPaint40(f);f.addEventListener("change",()=>pitchPaint40(f));bindBoard(f,ps);os.forEach(el=>{el.dataset.previous=el.value;el.onchange=()=>{const other=os.find(x=>x!==el&&x.value===el.value);if(other){other.value=el.dataset.previous;other.dataset.previous=other.value;}el.dataset.previous=el.value;};});f.querySelectorAll('[data-line-tab]').forEach(b=>b.onclick=()=>{f.querySelectorAll('[data-line-tab]').forEach(x=>x.classList.toggle('primary',x===b));f.querySelectorAll('[data-line-panel]').forEach(x=>x.hidden=x.dataset.linePanel!==b.dataset.lineTab);});f.onsubmit=e=>{e.preventDefault();try{const ord=os.slice().sort((a,b)=>Number(a.value)-Number(b.value)).map(x=>x.dataset.order),field=Object.fromEntries([...f.querySelectorAll('[data-field]')].map(x=>[x.dataset.field,x.value])),rot=[...f.querySelectorAll('[data-rotation]')].map(x=>x.value).filter(Boolean),mid=[...f.querySelectorAll('[data-middle]')].map(x=>x.value).filter(Boolean);saveLineup(s,ord,field,rot,mid,f.querySelector('#closer').value);save();d.close();render();}catch(e){f.querySelector('#lineError').textContent=e.message;}};f.querySelector('#autoLine').onclick=()=>{if(!confirm('打順・守備・投手起用を自動選出に戻しますか？'))return;try{s.lineups[s.selected]={dh:'off'};save();d.close();render();}catch(e){f.querySelector('#lineError').textContent=e.message;}};});}
+function lineupEditor(ps,l){const cfg=s.lineups[s.selected]??{};return `<section class="lineup-summary"><div class="panel-heading"><h2>スターティングオーダー</h2><button id="editLineup" class="primary">采配編集</button></div>${warning42(l.slots)}<details class="fold33"><summary>打順・守備・投手起用を見る</summary><div class="lineup-columns"><div>${lineupSummary(s,l)}</div><div class="pitch-summary"><b>投手起用</b><p>次の先発：${esc(s.players[l.starter].name)}</p><small>先発ローテーション</small><div>${(cfg.rotation??[]).map((id,i)=>`<div>${i+1}. ${esc(s.players[id]?.name??'—')}</div>`).join('')||'自動'}</div><small>中継ぎ・抑え</small><div>${(cfg.middle??[]).map(id=>esc(s.players[id]?.name??'—')).join('、')||'自動'}</div><div>抑え：${esc(s.players[cfg.closer]?.name??'自動')}</div></div></div></details></section>`;}
+function openLineup(){const ps=ownRoster(s).filter(p=>p.active),l=selectLineup(s,s.selected,(s.starts?.[s.selected]??0)+1),cfg=s.lineups[s.selected]??{},pitchers=ps.filter(p=>p.pitch),order=(cfg.order??l.slots.map(x=>x.pos)).map(x=>x==='DH'?'P':x),opt=(players,v,auto='自動')=>options([['',auto],...players.map(p=>[p.id,`${p.name}（${p.grade}年）`])],v??'');const form=`<form id="lineupForm"><div class="line-tabs"><button type="button" class="primary" data-line-tab="board">オーダー</button><button type="button" data-line-tab="pitch">投手起用</button></div><div data-line-panel="board"><div class="cap35"><b>先発メンバー</b><button type="button" id="mode35">成績を見る</button></div><div id="grid35"></div><div id="swap40" hidden></div><div id="info35"></div><div id="bench35"></div></div><div hidden>${positions.map(pos=>`${pos==='P'?'':`<select data-field="${pos}">${opt(ps,cfg[pos])}</select>`}<input data-order="${pos}" value="${order.indexOf(pos)+1}">`).join('')}</div><div data-line-panel="pitch" hidden><details class="fold33" open><summary>投手能力一覧</summary>${pitcherTable(ps)}</details><p class="note">球速 ／ 制球 ／ スタミナ ／ 変化量。空欄は自動。</p>${[['rotation','先発',6],['middle','中継',5]].map(([key,label,n])=>`<h3>${key==='rotation'?'先発ローテーション':'中継ぎ'}</h3><div class="pitch-grid">${Array.from({length:n},(_,i)=>`<label>${label}${i+1}<select data-${key}>${opt(pitchers,cfg[key]?.[i])}</select></label>`).join('')}</div>`).join('')}<label>抑え<select id="closer">${opt(pitchers,cfg.closer)}</select></label></div><p class="line-error" role="alert" id="lineError"></p><div class="line-actions"><button type="submit" class="primary">采配を保存</button><button type="button" id="autoLine">全て自動</button></div></form>`;popup('オーダー編成',form,d=>{const f=d.querySelector('form'),os=[...f.querySelectorAll('[data-order]')];pitchPaint40(f);f.addEventListener("change",()=>pitchPaint40(f));bindBoard(f,ps);os.forEach(el=>{el.dataset.previous=el.value;el.onchange=()=>{const other=os.find(x=>x!==el&&x.value===el.value);if(other){other.value=el.dataset.previous;other.dataset.previous=other.value;}el.dataset.previous=el.value;};});f.querySelectorAll('[data-line-tab]').forEach(b=>b.onclick=()=>{f.querySelectorAll('[data-line-tab]').forEach(x=>x.classList.toggle('primary',x===b));f.querySelectorAll('[data-line-panel]').forEach(x=>x.hidden=x.dataset.linePanel!==b.dataset.lineTab);});f.onsubmit=e=>{e.preventDefault();try{const ord=os.slice().sort((a,b)=>Number(a.value)-Number(b.value)).map(x=>x.dataset.order),field=Object.fromEntries([...f.querySelectorAll('[data-field]')].map(x=>[x.dataset.field,x.value])),rot=[...f.querySelectorAll('[data-rotation]')].map(x=>x.value).filter(Boolean),mid=[...f.querySelectorAll('[data-middle]')].map(x=>x.value).filter(Boolean);saveLineup(s,ord,field,rot,mid,f.querySelector('#closer').value);save();d.close();render();}catch(e){f.querySelector('#lineError').textContent=e.message;}};f.querySelector('#autoLine').onclick=()=>{if(!confirm('打順・守備・投手起用を自動選出に戻しますか？'))return;try{s.lineups[s.selected]={dh:'off'};save();d.close();render();}catch(e){f.querySelector('#lineError').textContent=e.message;}};});}
 function showSchoolResult(){const g=s.lastBox;const d=popup(s.last.stage==='練習試合'?'練習試合の結果':'試合結果',(eventConfig(s).effect==='full'?matchBanner(g,s):gameCelebration(g,s))+'<div class="bar">'+undoControl('game')+'<button class="primary" id="confirm32">結果を確定して進む</button></div>'+growth32()+boxScore(g));d.onclose=()=>{if(checkpoint?.kind==='game')checkpoint=null;};d.querySelector('#confirm32').onclick=()=>d.close();if(d.querySelector('#undo32'))d.querySelector('#undo32').onclick=undo32;if(g.winner!==null&&g.teams[g.winner]===s.selected)playEffect(eventConfig(s),isFinal(s)?'champion':'great');}
 let disposeLive=null;function openLive(fast=false){document.body.classList.remove('practice-mode');app.innerHTML='<div id="sharedLive"></div>';disposeLive=mountLive(document.querySelector('#sharedLive'),{s:matchView(s,s.pending),match:s.pending,gen:beginLive(s),title:dateLabel(s)+'・'+s.pending.stage,onFinish:g=>{remember('game');const result=finishLive(s,g);disposeLive=null;save();render();if(!result)document.querySelector('#err').textContent='延長12回引き分け。再試合へ進んでください。';else if(s.lastBox)matchShow(fast);},onExit:()=>{disposeLive=null;render();},onError:e=>console.error(e)});if(fast)document.querySelector('#cuGame').click();}
 
@@ -221,7 +221,7 @@ function showSamples(config) {
   menu.prepend(sample);
 }
 
-import {manager,spring32,convert,job} from './school-engine.js?v=041';
+import {manager,spring32,convert,job} from './school-engine.js?v=042';
 var checkpoint;
 function remember(kind){
  checkpoint={kind,before:structuredClone(s)};
@@ -311,14 +311,14 @@ function bindDesk(d,q,commit){rivalSearch(q,rivalInfo(s));
   q('convertPos').innerHTML=options(['P','C','1B','2B','3B','SS','LF','CF','RF'].filter(k=>k==='P'?!p.pitch:!p.positions[k]).map(k=>[k,POS_JP[k]||'投']),'');
   q('convert32').disabled=!!p.convert||!q('convertPos').value;
  };
- q('convertId').onchange=refresh;refresh();
+ q('convertId').onchange=refresh;refresh();preview42(q('convertId'));
  q('convert32').onclick=()=>update(()=>convert(s,q('convertId').value,q('convertPos').value));
 }
 function growth32(){
  const a=s.last?.growth;
  return a?eventCards(a.events,s,true)+'<details open><summary>試合での成長</summary>'+a.changes.map(x=>esc(x.name)+' '+skillNames[x.k]+'＋'+x.n).join(' ／ ')+'</details>':'';
 }
-import {afterLoss,meetMirai,recoveryPractice} from './school-engine.js?v=041';
+import {afterLoss,meetMirai,recoveryPractice} from './school-engine.js?v=042';
 function trainAgain(focus,mode='manual',weeks=1){
  const old=s,prior=checkpoint;
  let r;
@@ -356,6 +356,7 @@ function miraiDialog(){
  <p><b>成功 40％</b>　現在能力と上限＋20（変化量＋5、上限あり）<br><b>失敗 60％</b>　現在能力−5（変化量−1、下限あり）</p>
  <label>対象選手<select id="operationPick">${options(players.map(p=>[p.id,p.name+'・'+p.grade+'年']),'')}</select></label>
  <div class="bar"><button id="operate" class="primary">手術を受ける</button><button id="decline33">見送る</button></div><p class="note">×で保留。年度内にホームから再度開けます。</p>`);
+ preview42(d.querySelector('#operationPick'));
  d.querySelector('#decline33').onclick=()=>{if(confirm('今年の手術を見送りますか？')){act(()=>s.mirai.open=false);d.close()}};
  d.querySelector('#operate').onclick=()=>{
   const id=d.querySelector('#operationPick').value;
@@ -372,7 +373,7 @@ function recoveryPanel(){
  return `<section class="rebuild"><h2>敗退後の練習</h2><small>${s.season==='summer'?'1・2年生':'現役部員'}で練習し、他校の試合を1ラウンド進めます。</small>
  <div class="practice-grid compact-grid">${Object.entries(focusNames).map(([id,name])=>`<button data-train="${id}">${name}</button>`).join('')}</div>
  <button id="round">練習せず進める</button>${campAvailable(s)?'<details><summary>練習の代わりに合宿する</summary>'+campPanel()+'</details>':''}</section>`;
-}import {regionOf,prestige,friendly,recordSplit} from './school-engine.js?v=041';
+}import {regionOf,prestige,friendly,recordSplit} from './school-engine.js?v=042';
 function statValue(p,key,st){
  const m=metrics(st);
  return ({score:p.score??playerScore(p),hr:st?.b[6]??0,avg:m.avg,hit:st?.b[3]??0,rbi:st?.b[11]??0,win:st?.p[11]??0,k:st?.p[7]??0,ra:m.ra9})[key]??p.ratings?.[key]??p.pitch?.[key]??null;
@@ -421,8 +422,32 @@ function rivalSearch(q,rival){
  function change(){pref.innerHTML=choices(schools.filter(t=>!region.value||regionOf(t.id)===region.value).map(t=>t.pref),'全都道府県');refresh()}
  region.onchange=change;pref.onchange=sort.onchange=refresh;pick.onchange=()=>target=pick.value;change();
 }
+function chip42(n,score=n){return '<i class="chip40 grade'+rank(score)+'">'+n+'</i>'}
+function pitching42(q){
+ return chip42(q.velocity,(q.velocity-100)*2)+chip42(q.control)+chip42(q.stamina)+chip42(q.break,q.break*4);
+}
 function pitcherTable(ps){
- return '<div class="scroll"><table><tr><th>投手</th><th>球速</th><th>制球</th><th>スタミナ</th><th>変化量</th></tr>'+ps.filter(p=>p.pitch).sort((a,b)=>b.pitch.velocity-a.pitch.velocity).map(p=>`<tr><td>${esc(p.name)}・${p.grade}年</td>${cell40(p.pitch.velocity,(p.pitch.velocity-100)*2)}${cell40(p.pitch.control)}${cell40(p.pitch.stamina)}${cell40(p.pitch.break,p.pitch.break*4)}</tr>`).join('')+'</table></div><small>球速はkm/h。二刀流を含む現役投手を球速順に表示。</small>';
+ return '<div class="pitch42"><div><b>投手</b><b>球速</b><b>制球</b><b>スタミナ</b><b>変化量</b></div>'+
+ ps.filter(p=>p.pitch).sort((a,b)=>b.pitch.velocity-a.pitch.velocity).map(p=>'<div><b>'+esc(p.name)+' <small>'+p.grade+'年</small></b>'+pitching42(p.pitch)+'</div>').join('')+'</div><small>球速順（km/h）・二刀流を含む</small>';
+}
+function preview42(sel){
+ const box=document.createElement('div');
+ box.className='preview42';sel.closest('label').after(box);
+ function paint(){
+  const p=s.players[sel.value];
+  if(!p){box.textContent='対象選手がいません';return}
+  const badges=positions.filter(k=>fits42(p,k)).map(posBadge).join(' ');
+  const group=(keys,values)=>'<div style="--cols:'+keys.length+'">'+keys.map(k=>'<span>'+skillNames[k]+'</span>').join('')+values+'</div>';
+  box.innerHTML='<b>'+esc(p.name)+'　'+p.grade+'年</b>　'+(badges||'適性なし')+
+   group(AB,AB.map(k=>chip42(p.ratings[k])).join(''))+
+   (p.pitch?group(['velocity','control','stamina','break'],pitching42(p.pitch)):'');
+ }
+ sel.addEventListener('change',paint);paint();return paint;
+}
+function fits42(p,k){return !!(k==='P'?p.pitch:p.positions[k])}
+function warning42(slots){
+ const names=slots.filter(x=>!fits42(s.players[x.id],x.pos)).map(x=>POS_JP[x.pos]+' '+esc(s.players[x.id].name));
+ return names.length?'<div class="warning42">！適性外　'+names.join(' ／ ')+'</div>':'';
 }
 function scheduleFriendly(){
  const list=schools.filter(t=>t.id!==s.selected);
@@ -440,7 +465,7 @@ function scheduleFriendly(){
 function admissionPick(v){
  return `<label>自校への特別入学<select id="admit34">${options([['boost','優遇あり（毎春 約33％）'],['normal','優遇なし（10％）'],['off','自校への自動転生なし']],v)}</select></label>`;
 }
-import {worldStatus,playWorld} from './school-engine.js?v=041';
+import {worldStatus,playWorld} from './school-engine.js?v=042';
 function worldPanel(){
  const w=worldStatus(s);
  if(!w)return '';
@@ -485,18 +510,19 @@ function bindBoard(f,ps){
    const st=s.stats[p.id],m=metrics(st);
    const skill=AB.map(k=>`<i class="grade${rank(p.ratings[k])}">${p.ratings[k]}</i>`).join('');
    const stat=`<span>${avg(m.avg)}</span><span>${st?.b[6]??0}</span><span>${st?.b[11]??0}</span><span>${st?.b[13]??0}</span>`;
-   return `<button type="button" class="unit35 ${!bench&&pos===selected?'picked35':''}" ${bench?'data-sub="'+esc(p.id)+'"':'data-slot="'+pos+'"'}><span>${n}</span>${posBadge(pos)}<strong>${esc(p.name)}<small>${p.grade}年</small></strong>${mode==='skill'?skill:stat}</button>`;
+   return `<button type="button" class="unit35 ${!fits42(p,pos)?'unfit42':''} ${!bench&&pos===selected?'picked35':''}" ${bench?'data-sub="'+esc(p.id)+'"':'data-slot="'+pos+'"'}><span>${n}</span>${posBadge(pos)}<strong>${esc(p.name)}<small>${p.grade}年</small></strong>${mode==='skill'?skill:stat}</button>`;
   };
   grid.className=mode==='skill'?'':'stat35';
   grid.innerHTML='<div class="unit35 head35"><span>打</span><span>守</span><span>選手</span>'+(mode==='skill'?['ミ','パ','走','肩','守','捕','眼']:['打率','本','点','盗']).map(k=>'<span>'+k+'</span>').join('')+'</div>'+rows.map(x=>line(at(x.dataset.order),x.dataset.order,x.value)).join('');
+  grid.insertAdjacentHTML('beforeend',warning42(lineup.slots));
   const p=selected&&at(selected);
-  const reserves=ps.filter(x=>!lineup.slots.some(y=>y.id===x.id)&&(!selected||(selected==='P'?x.pitch:x.positions[selected])));
-  info.innerHTML=p?`<b>${esc(p.name)}</b>　${[...(p.pitch?['P']:[]),...Object.keys(p.positions)].map(posBadge).join('')}<br>打率 ${avg(metrics(s.stats[p.id]).avg)}　${s.stats[p.id]?.b[6]??0}本　${s.stats[p.id]?.b[11]??0}打点　${form(s,p).label}`:'選手名2人で打順交換。守備マークで位置変更。1人選ぶと交代候補を表示。';
+  const reserves=ps.filter(x=>!lineup.slots.some(y=>y.id===x.id)&&(selected!=='P'||x.pitch)).sort((a,b)=>selected?Number(fits42(b,selected))-Number(fits42(a,selected)):0);
+  info.innerHTML=p?`<b>${esc(p.name)}</b>　${[...(p.pitch?['P']:[]),...Object.keys(p.positions)].map(posBadge).join('')}<br>打率 ${avg(metrics(s.stats[p.id]).avg)}　${s.stats[p.id]?.b[6]??0}本　${s.stats[p.id]?.b[11]??0}打点　${form(s,p).label}`:'選手名2人で打順交換。守備マークで守備交換。1人選ぶと交代候補を表示。';
   const bench=f.querySelector('#bench35');
   bench.className=grid.className;
-  bench.innerHTML='<small>'+(selected?'交代候補（'+POS_JP[selected]+'）':'控え選手')+'</small>'+reserves.map(x=>line(x,selected||(x.pitch?'P':Object.keys(x.positions)[0]),'控',true)).join('')+(reserves.length?'':'<p>該当なし。詳細設定で守備や投手起用を変更できます。</p>');
+  bench.innerHTML='<small>'+(selected?'交代候補（'+POS_JP[selected]+'）'+(selected==='P'?'投手のみ':'　！適性外も起用可'):'控え選手')+'</small>'+reserves.map(x=>line(x,selected||(x.pitch?'P':Object.keys(x.positions)[0]),'控',true)).join('')+(reserves.length?'':'<p>該当なし。詳細設定で守備や投手起用を変更できます。</p>');
   grid.querySelectorAll('[data-slot]').forEach(b=>b.onclick=e=>{
-   if(e.target.closest('.pos-badge')){switchPosition40(f,at,b.dataset.slot,refresh);return}
+   if(e.target.closest('.pos-badge')){selected='';refresh();switchPosition40(f,at,b.dataset.slot);return}
    f.querySelector('#swap40').hidden=true;
    const pos=b.dataset.slot;
    if(selected&&pos!==selected){
@@ -507,21 +533,14 @@ function bindBoard(f,ps){
   bench.querySelectorAll('[data-sub]').forEach(b=>b.onclick=()=>{
    if(!selected){info.textContent='先に交代するスタメンを選んでください。';return}
    const id=b.dataset.sub;
-   if(selected==='P'){
-    const rot=[...f.querySelectorAll('[data-rotation]')];
-    const next=cfg.rotation.length?(s.starts[s.selected]??0)%cfg.rotation.length:0;
-    const arr=cfg.rotation.slice(),old=arr.indexOf(id);
-    if(old>=0)arr[old]=arr[next];
-    arr[next]=id;rot.forEach((x,i)=>x.value=arr[i]??'');
-    f.querySelectorAll('[data-middle],#closer').forEach(x=>{if(x.value===id)x.value=''});
-   }else f.querySelector('[data-field="'+selected+'"]').value=id;
+   assign42(f,selected,id);
    selected='';f.dispatchEvent(new Event('change'));
   });
  }
  f.querySelector('#mode35').onclick=e=>{mode=mode==='skill'?'stats':'skill';e.target.textContent=mode==='skill'?'成績を見る':'能力を見る';refresh()};
  f.addEventListener('change',refresh);refresh();
 }
-import {initCareer,offers,worldLive,worldSetup,matchView,upcoming,analysis40,summerSize} from './school-engine.js?v=041';
+import {initCareer,offers,worldLive,worldSetup,matchView,upcoming,analysis40,summerSize} from './school-engine.js?v=042';
 const pastKey=KEY+':hall40';
 const areaNames=['北海道','東北','関東','東京','北信越','東海','近畿','中国','四国','九州'];
 function area40(id){
@@ -624,7 +643,8 @@ function quick40(){
  <button class="primary" id="start40">コンバートを開始</button>${ownRoster(s).filter(p=>p.convert&&p.active).map(p=>'<p>'+esc(p.name)+' → '+POS_JP[p.convert.pos]+'　あと'+p.convert.left+'週</p>').join('')}`);
  const pos=d.querySelector('#pos40'),sel=d.querySelector('#player40'),b=d.querySelector('#start40');
  const score=p=>p.ratings.field+p.ratings.arm+p.ratings.catch;
- pos.onchange=()=>{sel.innerHTML=options(players.filter(p=>pos.value==='P'?!p.pitch:!p.positions[pos.value]).sort((a,b)=>score(b)-score(a)).map(p=>[p.id,p.name+' ／ 守'+p.ratings.field+' 肩'+p.ratings.arm+' 捕'+p.ratings.catch]),'');b.disabled=!sel.value};pos.onchange();
+ const paint=preview42(sel);
+ pos.onchange=()=>{sel.innerHTML=options(players.filter(p=>pos.value==='P'?!p.pitch:!p.positions[pos.value]).sort((a,b)=>score(b)-score(a)).map(p=>[p.id,p.name+' ／ 守'+p.ratings.field+' 肩'+p.ratings.arm+' 捕'+p.ratings.catch]),'');b.disabled=!sel.value;paint()};pos.onchange();
  b.onclick=()=>{act(()=>convert(s,sel.value,pos.value));d.close()};
 }
 function friendFilters(d,list){
@@ -655,19 +675,30 @@ function liveWorld40(){
   const result=playWorld(s,g);delete s.frozen40;save();localStorage.removeItem(KEY+':pitches');disposeLive=null;showInternational(result);
  },onError:e=>alert(e.message)});
 }
-function switchPosition40(f,at,pos,refresh){
+function assign42(f,pos,id){
+ // A two-way starter can also have a saved field assignment.
+ f.querySelectorAll('[data-field]').forEach(x=>{if(x.value===id)x.value=''});
+ if(pos!=='P'){f.querySelector('[data-field="'+pos+'"]').value=id;return}
+ const rot=[...f.querySelectorAll('[data-rotation]')],arr=rot.map(x=>x.value).filter(Boolean);
+ const next=(s.starts[s.selected]??0)%(arr.length||1),old=arr.indexOf(id);
+ if(old>=0)arr[old]=arr[next];
+ arr[next]=id;rot.forEach((x,i)=>x.value=arr[i]??'');
+ f.querySelectorAll('[data-middle],#closer').forEach(x=>{if(x.value===id)x.value=''});
+}
+function switchPosition40(f,at,pos){
  const pane=f.querySelector('#swap40'),p=at(pos);
- const allowed=positions.filter(k=>k!=='P'&&k!==pos&&p.positions[k]);
+ const allowed=positions.filter(k=>k!==pos&&(k!=='P'||p.pitch)&&(pos!=='P'||at(k).pitch));
  pane.hidden=false;
- pane.innerHTML='<b>'+esc(p.name)+' ／ '+POS_JP[pos]+'</b>　'+(pos==='P'?'投手は投手起用で変更します。':'移動先を選択')+'<div class="bar">'+allowed.map(k=>'<button type="button" data-move="'+k+'">'+POS_JP[k]+' '+esc(at(k).name)+'</button>').join('')+'<button type="button" id="resetPos40">自動に戻す</button><button type="button" id="cancelPos40">閉じる</button></div><small>相手が元の位置を守れない場合は自動補充します。適性がない位置はコンバートで追加できます。</small>';
+ pane.innerHTML='<b>'+esc(p.name)+'（'+POS_JP[pos]+'）と守備交換</b><div class="bar">'+allowed.map(k=>{
+  const q=at(k),warn=warning42([{pos:k,id:p.id},{pos,id:q.id}]);
+  return '<button type="button" data-move="'+k+'">'+POS_JP[k]+' '+esc(q.name)+warn+'</button>';
+ }).join('')+(pos==='P'?'':'<button type="button" id="resetPos40">この位置を自動に戻す</button>')+'<button type="button" id="cancelPos40">閉じる</button></div><small>打順はそのまま。投手は投手能力がある選手のみ。先発を交換するとローテも変わります。</small>';
  pane.querySelector('#cancelPos40').onclick=()=>pane.hidden=true;
- const field=k=>f.querySelector('[data-field="'+k+'"]');
  const update=()=>{pane.hidden=true;f.dispatchEvent(new Event('change'))};
- pane.querySelector('#resetPos40').onclick=()=>{if(pos!=='P')field(pos).value='';update()};
+ if(pos!=='P')pane.querySelector('#resetPos40').onclick=()=>{f.querySelector('[data-field="'+pos+'"]').value='';update()};
  pane.querySelectorAll('[data-move]').forEach(b=>b.onclick=()=>{
   const dest=b.dataset.move,q=at(dest);
-  field(pos).value=q.positions[pos]?q.id:'';
-  field(dest).value=p.id;
+  assign42(f,pos,q.id);assign42(f,dest,p.id);
   const x=f.querySelector('[data-order="'+pos+'"]'),y=f.querySelector('[data-order="'+dest+'"]');
   [x.value,y.value]=[y.value,x.value];update();
  });

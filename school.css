@@ -125,3 +125,16 @@ body:not(.practice-mode) main>section h2{font-size:16px;margin:4px 0}}
 .practice-mode .practice-main .compact-grid{margin:3px 0;gap:3px}
 .practice-mode .compact-practice{padding:5px;gap:4px}
 }
+
+.pitch42>div,.preview42>div{display:grid;align-items:center;text-align:center;gap:3px;font-size:11px;padding:3px 0;grid-template-columns:minmax(0,2.6fr) 1fr 1fr 1.3fr 1.2fr}
+.pitch42>div:nth-child(even){background:#849fb51a}
+.pitch42 b:first-child{text-align:left;font-size:11px;overflow-wrap:anywhere}
+.pitch42 small{font-size:10px;white-space:nowrap;opacity:.8}
+.preview42{padding:7px;margin:6px 0;border:1px solid #819aad66;border-radius:8px;font-size:12px}
+.preview42>div{grid-template-columns:repeat(var(--cols),minmax(0,1fr));font-size:clamp(9px,2.65vw,11px);margin-top:4px}
+.preview42 .chip40,.pitch42 .chip40{min-width:0;padding:3px 0}
+.pitch-grid label,.pitch-grid select{min-width:0;max-width:100%}
+.pitch40{flex-wrap:wrap}
+.warning42{background:#fff0da;color:#962b0e;font-size:11px;font-weight:bold;line-height:1.45;padding:3px 6px;border-radius:5px;white-space:normal}
+.unit35.unfit42 .pos-badge{position:relative;overflow:visible;outline:2px solid #ff602e}
+.unfit42 .pos-badge:after{content:"!";position:absolute;right:-6px;top:-5px;border-radius:50%;background:#b9260b;color:white;font:bold 11px/13px sans-serif;width:13px;text-align:center}
