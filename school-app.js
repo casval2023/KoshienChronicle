@@ -981,9 +981,10 @@ function board48(index,flash=false){
  const keys=c.pos==='P'?['velocity','control','stamina','break']:AB;
  const pos=k=>k==='P'?'投手':k==='C'?'捕手':k.endsWith('F')?'外野手':k==='SS'?'遊撃手':POS_JP[k]+'塁手';
  const row=(x,i)=>`<button data-pool="${i}" aria-pressed="${i===j}">${art48(x.pos)}<span><b>${esc(x.name)}</b>　${pos(x.pos)}<br><small>${x.season}　${x.checked?'調査済':'未調査'}　才能 ${range48(x,'talent')}</small></span><em>${a.pick===i?'推薦':'›'}</em></button>`;
+ const shown=a.final?a.choice:Number(!!a.again),mode=eventConfig(s).effect;
  const card=(d,i)=>{
   const r=d.scoutRank,k=rarity48.indexOf(r);
-  return `<article class="recruit48 rank${k} ${flash&&eventConfig(s).effect!=='off'&&i===Number(!!a.again)?(k===4&&eventConfig(s).effect==='full'?'prism48':'appear48'):''}">
+  return `<article class="recruit48 rank${k} ${flash&&mode!=='off'&&i===shown?(k===4&&mode==='full'?'prism48':'appear48')+(a.final?' signed481':''):''}">
    <div class="hero48">${art48('',r)}${art48(c.pos)}<strong>${r}</strong></div>
    <h3>${['普通','優秀','原石','天才','怪物'][k]}　${esc(c.name)} ／ ${pos(c.pos)}</h3>
    <div class="numbers48">${keys.map(key=>'<span>'+skillNames[key]+' <b>'+(d.pitch?.[key]??d.ratings[key])+(key==='velocity'?' km/h':'')+'</b></span>').join('')}</div>
@@ -1000,10 +1001,18 @@ function board48(index,flash=false){
  }else{
   body+='<h3>3月　スカウト結果</h3><div class="compare48">'+(a.final?card(c.draws[a.choice],a.choice):c.draws.slice(0,a.again?2:1).map(card).join(''))+'</div>';
   if(!a.final&&!a.again)body+='<button id="again48" '+(!left('week')?'disabled':'')+'>再抽選は1回限り（1週戻ると共通・残り'+left('week')+'回）</button>';
+  body+=mode==='off'?'<small>演出OFFです。設定から変更できます。</small>':matchMedia('(prefers-reduced-motion: reduce)').matches?'<small>端末の動きを減らす設定に合わせて静止画で表示しています。</small>':'<button id="replay481">演出をもう一度見る（消費なし）</button>';
   if(a.final&&done)body+='<button class="primary" id="go48">監督の進路へ</button>';
  }
  const d=popup('中学生スカウト',body+paths48()+'</section>');
- if(flash)playEffect(eventConfig(s),c.draws[Number(!!a.again)].scoutRank==='UR'?'champion':'great');
+ const sheet=new Image();
+ sheet.onerror=()=>{
+  if(!d.isConnected)return;
+  d.classList.add('missing481');
+  d.querySelector('.scout48').insertAdjacentHTML('afterbegin','<p role="alert">画像を読み込めません。scenes/scout48.png の配置を確認してください。抽選結果には影響しません。</p>');
+ };
+ sheet.src='./scenes/scout48.png';
+ if(flash&&mode!=='off')playEffect(eventConfig(s),c.draws[shown].scoutRank==='UR'?'champion':'great');
  const set=(id,fn)=>{const b=d.querySelector('#'+id);if(b)b.onclick=fn};
  function change(fn,next=j,show=false){
   const before=structuredClone(s);
@@ -1017,7 +1026,8 @@ function board48(index,flash=false){
  set('check48',()=>{if(confirm('練習1週を使い、'+c.name+'を調査しますか？'))change(()=>research48(s,j))});
  set('draw48',()=>{if(confirm(a.pool[a.pick].name+'に推薦を確定しますか？'))change(()=>reveal48(s),a.pick,true)});
  set('again48',()=>{if(confirm('やり直し権を1回使いますか？ 初回の結果も選べます。'))change(()=>reveal48(s,true),a.pick,true)});
- d.querySelectorAll('[data-admit]').forEach(b=>b.onclick=()=>{if(!a.again||confirm('この結果で確定しますか？'))change(()=>{a.choice=+b.dataset.admit;a.final=true})});
+ d.querySelectorAll('[data-admit]').forEach(b=>b.onclick=()=>{if(!a.again||confirm('この結果で確定しますか？'))change(()=>{a.choice=+b.dataset.admit;a.final=true},a.pick,true)});
  set('skip48',()=>{if(confirm('全候補が他校に進学します。推薦を見送りますか？'))march40()});
+ set('replay481',()=>board48(a.pick,true));
  set('go48',march40);
 }

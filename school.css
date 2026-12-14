@@ -214,3 +214,11 @@ body:not(.practice-mode) main>section h2{font-size:16px;margin:4px 0}}
 @keyframes gold48{from{opacity:1}to{opacity:0}}
 }
 .hero48 strong{display:none}
+.missing481 .hero48 strong{display:block;inset:25% 0 auto}
+.signed481>b{display:block;font-size:21px;letter-spacing:.15em;color:#fff1ae;text-shadow:0 0 10px #fc8}
+@media(prefers-reduced-motion:no-preference){
+.signed481.appear48{animation-duration:1.15s}
+.signed481>b{animation:stamp481 .55s .45s backwards}
+.signed481.prism48>b{animation-delay:1.45s}
+@keyframes stamp481{from{opacity:0;transform:scale(2.2) rotate(-7deg)}65%{opacity:1;transform:scale(.89)}}
+}
