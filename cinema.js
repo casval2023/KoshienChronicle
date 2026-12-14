@@ -1,6 +1,6 @@
 import {player49,gameName49,text49} from './names49.js?v=049';
-import {esc} from './chronicle-ui.js?v=049';
-import {gameHighlight,rankEvents,skillLabels} from './chronicle-events.js?v=049';
+import {esc} from './chronicle-ui.js?v=050';
+import {gameHighlight,rankEvents,skillLabels} from './chronicle-events.js?v=050';
 
 const frame=(photo,label,title,detail,ms=1050,style='fire',cue='hit')=>
   ({photo,label,title,detail,ms,style,cue});

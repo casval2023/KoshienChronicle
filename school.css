@@ -249,3 +249,9 @@ body .name48{display:inline-block;line-height:1.35;font-size:inherit;white-space
 .scout49 b{display:block;color:#fff;font-size:14px}
 @media(prefers-reduced-motion:no-preference){.appear48 .scout49,.prism48 .scout49{animation:stamp481 .58s .6s backwards}.prism48 .scout49{animation-delay:1.5s}}
 .sheet49 .tags49{overflow-x:auto;scrollbar-width:none;text-align:left;overscroll-behavior-inline:contain}.tags49 .skill45{white-space:nowrap}.fixed49 .line49 .name48{display:block}
+.days50{margin:3px 0 5px;font-size:12px}
+.days50 summary{padding:5px;color:#ffda81}
+.days50[open] .ce-events{max-height:42dvh;overflow-y:auto}
+.ce-card.ce-day50,.lesson50{border:1px solid #d7af51;background:linear-gradient(115deg,#103946,#162e49);color:#ffefbd;padding:10px;border-radius:8px;margin:6px 0;line-height:1.55}
+.ce-card.ce-day50 small,.ce-card.ce-day50 span{color:#fff1c3}
+.lesson50{font-size:14px;font-weight:bold}

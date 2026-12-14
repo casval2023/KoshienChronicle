@@ -1,4 +1,4 @@
-import {eventConfig,eventRoll,awakenPlayer,talentPlayer,bonusAnnual,rememberEvents} from './chronicle-events.js?v=049';
+import {eventConfig,eventRoll,awakenPlayer,talentPlayer,bonusAnnual,rememberEvents} from './chronicle-events.js?v=050';
 import {NPB_TEAMS,createNPB} from './npb.js?v=030';
 import {AB,POS,TEAMS,createRoster,FAN_NAMES} from './roster.js?v=030';
 export const VERSION=1;
@@ -188,10 +188,11 @@ export function effective45(p){
 }
 function gameSkills45(s,match){
  if(!s.selected||![match.away,match.home].includes(s.selected))return s;
- const changed=teamPlayers(s,s.selected).filter(p=>p.skills45?.length&&!p.adjusted45);
+ const live=match.home!=null&&!s.legacyLive50;
+ const changed=live?[match.away,match.home].flatMap(id=>teamPlayers(s,id)).filter(p=>!p.match50&&(p.team===s.selected||s.managers?.types?.[p.team]!=null)):teamPlayers(s,s.selected).filter(p=>p.skills45?.length&&!p.adjusted45);
  if(!changed.length)return s;
  const players={...s.players};
- for(const p of changed)players[p.id]=effective45(p);
+ for(const p of changed)players[p.id]=live?matchPlayer50(s,p):effective45(p);
  return {...s,players};
 }
 export function pinOrder45(slots,pins){
@@ -206,4 +207,22 @@ function opponent46(s,teams){
  if(!s.selected||!teams.includes(s.selected))return {};
  const id=teams.find(t=>t!==s.selected);
  return {opponent46:teamPlayers(s,id).map(({id,name,grade,positions,ratings,pitch,callup})=>({id,name,grade,positions:{...positions},ratings:{...ratings},pitch:pitch&&{...pitch},callup}))};
+}
+
+// Match-only manager adjustments. Selection outside a match retains normal ratings.
+const support50=[
+ ['speed','power'],['contact','eye','control'],['catch','stamina','field'],['arm','field','contact'],
+ [...AB,'velocity','break','control','stamina']
+];
+export function matchPlayer50(s,p){
+ if(s.legacyLive50)return effective45(p);
+ const a=p?.team===s.selected?effective45(p):p,type=s.managers?.types?.[p?.team],keys=support50[type];
+ if(!a||!keys||a.match50)return a;
+ const v={...a,match50:true,ratings:{...a.ratings},pitch:a.pitch&&{...a.pitch}};
+ const extra=Number(p.team===s.selected&&s.cheer50===s.year);
+ for(const key of keys){
+  const group=AB.includes(key)?v.ratings:v.pitch;
+  if(group)group[key]+=(key==='velocity'||key==='break'?1:2)+extra;
+ }
+ return v;
 }
