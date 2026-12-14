@@ -3,7 +3,7 @@ import {reel,practiceReel,gameReel,opening} from './cinema.js?v=046';
 import {banner,trainingBanner,matchBanner,isFinal,preview} from './highlights.js?v=045';
 import {eventConfig,eventSettingsHTML,bindEventSettings,eventCards,rankEvents,gameCelebration,playEffect} from './chronicle-events.js?v=045';
 import {mountLive,boxScore,lineupSummary} from './chronicle-ui.js?v=046';
-import {schools} from './schools.js?v=030';import {rivalInfo,coachInfo,form,specialty,operate,traitHints,campCourses,campAvailable,runCamp,freshmanProfile,storyRates,createSchoolState,train,trainPeriod,trainingPlan,setTrainingPlan,trainingAptitude,startTournament,nextRound,nextYear,ownRoster,getSchool,renameOwnPlayer,migrateHiddenNames,migrateNewSchools,trainingSnapshot,migrateCalendar,dateLabel,trainingEnd,advanceAfterSummer,beginLive,finishLive,saveLineup,growthPhaseConfig,playerScore} from './school-engine.js?v=047';import {AB,POS_JP} from './roster.js?v=030';import {selectLineup,metrics,CODES} from './engine.js?v=046';
+import {schools} from './schools.js?v=030';import {rivalInfo,coachInfo,form,specialty,operate,traitHints,campCourses,campAvailable,runCamp,freshmanProfile,storyRates,createSchoolState,train,trainPeriod,trainingPlan,setTrainingPlan,trainingAptitude,startTournament,nextRound,nextYear,ownRoster,getSchool,renameOwnPlayer,migrateHiddenNames,migrateNewSchools,trainingSnapshot,migrateCalendar,dateLabel,trainingEnd,advanceAfterSummer,beginLive,finishLive,saveLineup,growthPhaseConfig,playerScore} from './school-engine.js?v=048';import {AB,POS_JP} from './roster.js?v=030';import {selectLineup,metrics,CODES} from './engine.js?v=046';
 const KEY='koshien-chronicle-v1:'+location.pathname.replace(/index\.html$/,'');let s=null,tab='home',editId=null,potentialKey='contact';const app=document.querySelector('#app'),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const options=(arr,val)=>arr.map(([v,n])=>`<option value="${esc(v)}" ${v===val?'selected':''}>${esc(n)}</option>`).join('');const save=()=>localStorage.setItem(KEY,JSON.stringify({...s,teams:undefined}));const restore=x=>{if(x?.version!==1||!getSchool(x.selected)||!x.players||!Array.isArray(x.history)||!['training','local','national','done','summerDone','autumnLocal','regional','spring'].includes(x.phase))throw Error('保存形式が違います');const restored={...x,teams:schools};migrateHiddenNames(restored);migrateCalendar(restored);migrateNewSchools(restored);if(!restored.managers)spring32(restored,"restore");const cfg=restored.lineups?.[restored.selected];
  if(cfg?.order&&!cfg.pins45&&!restored.worldInput)lockTwoWay45(restored);
  return initCareer(restored);};try{let x=localStorage.getItem(KEY);if(x){s=restore(JSON.parse(x));if(JSON.stringify({...s,teams:undefined})!==x)save();}}catch(e){app.textContent='保存データ読み込み失敗：'+e.message;throw e;}
@@ -39,6 +39,8 @@ let split34='all',schoolStatMode='bat',schoolSort='default',schoolPeriod='career
 function render(){if(!s){document.body.classList.remove('practice-mode');setup();return;}if(s.worldInput){app.innerHTML='<section><h2>代表戦 中断中</h2><p>やり直し不可。保存された場面から再開します。</p><button class="primary" id="resume40">試合を再開</button></section>';document.querySelector('#resume40').onclick=liveWorld40;return}let t=getSchool(s.selected);const standing=prestige(s);const compact=tab==='home'&&s.phase==='training';document.body.classList.toggle('practice-mode',tab==='home');let h=`<section class="school-heading ${eventConfig(s).effect==='full'?'kc-school':''}"><small>${esc(t.pref)} · ${dateLabel(s)} · ${phaseLabel()}</small><h1>${esc(t.name)} <button id="prestige34">${standing.label}　${standing.score} ›</button></h1>${brief()}<div class="tag">初期学校力 ${t.power}　史実春夏出場 ${t.appear??'未収録'}　優勝 ${t.champ??'未収録'}</div></section><div class="bar main-nav">${[['home','育成・大会'],['roster','選手・采配'],['stats','成績'],['history','記録室'],['settings','設定']].map(([v,n])=>`<button data-tab="${v}" class="${tab===v?'primary':''}">${n}</button>`).join('')}</div>`;
 h+=pageGuide();if(tab==='home'){
  h+=advice();
+ const sc=scouts48(s);
+ h+='<button id="sc48">中学生スカウト　'+(sc.final?'入部決定':s.calendarWeek>=44?'3月・結果発表':sc.pool.length+'人　'+(sc.pick<0?'未指名':esc(sc.pool[sc.pick].name)))+' ›</button>';
  if(upcoming(s)||(worldStatus(s)&&!worldStatus(s).done))h+='<button id="opp46">対戦相手の能力</button>';
  const gaps=gaps40();
  if(s.phase==='training'||gaps.length)h+='<button id="quick40">'+(gaps.length?'適性不足 '+gaps.map(k=>POS_JP[k]).join('・')+'　':'')+'コンバート ›</button>';
@@ -95,7 +97,7 @@ on('storySave',()=>{
   act(()=>{s.storyRates={limit,turn,trait};});
 });
 on('trainingPlan',()=>openTrainingPlan());on('careerCards',()=>careerCards(true));on('careerNow',()=>careerCards(false));on('phaseSave',()=>{const a=document.querySelector('#phaseStart'),b=document.querySelector('#phaseContinue');if(!a.value.trim()||!b.value.trim()||![+a.value,+b.value].every(v=>Number.isFinite(v)&&v>=0&&v<=100)){document.querySelector('#err').textContent='0〜100%を入力';return;}act(()=>{s.growthPhaseSettings={start:+a.value,continue:+b.value};});});on('tournament',()=>{const remaining=trainingEnd(s)-s.calendarWeek;if(remaining>0&&!confirm(`残り${remaining}週をおまかせ練習（60%）して大会へ進みますか？`))return;checkpoint=null;act(()=>startTournament(s));if(s.phase!=='training'){const next=()=>{if(remaining>0)practiceShow(s.trainingLog.at(-1))};if(s.phase==='spring'&&s.qualified)reel(eventConfig(s),milestone40,next);else next()}});on('round',()=>{checkpoint=null;if(s.pending){openLive(true);}else {const old=s.lastBox?.id;remember('game');act(()=>nextRound(s));if(s.lastBox&&s.lastBox.id!==old)matchShow(true);else checkpoint=null;}});on('watchRound',()=>{act(()=>nextRound(s,true));if(s.pending)reel(eventConfig(s),()=>opening([getSchool(s.pending.away).name,getSchool(s.pending.home).name],s.pending.stage),()=>openLive());});on('worldOrder',openLineup);on('worldPlay',playInternational);
-on('afterSummer',()=>{const w=worldStatus(s);if(w&&!w.done&&!confirm('残る代表戦を辞退して3年生を引退させますか？'))return;checkpoint=null;act(()=>advanceAfterSummer(s));if(s.baton&&eventConfig(s).effect!=='off')popup('先輩からの継承',eventCards([...new Set([s.baton,...(s.baton45??[])])],s,true));});on('nextYear',march40);on('quick40',quick40);on('hall40',hall40);on('worldLive',liveWorld40);
+on('afterSummer',()=>{const w=worldStatus(s);if(w&&!w.done&&!confirm('残る代表戦を辞退して3年生を引退させますか？'))return;checkpoint=null;act(()=>advanceAfterSummer(s));if(s.baton&&eventConfig(s).effect!=='off')popup('先輩からの継承',eventCards([...new Set([s.baton,...(s.baton45??[])])],s,true));});on('sc48',()=>board48());on('nextYear',()=>scouts48(s).final?march40():board48());on('quick40',quick40);on('hall40',hall40);on('worldLive',liveWorld40);
 on('editLineup',()=>openLineup());on('lastBox',()=>popup('最新試合詳細',growth32()+opponentPanel46(s.lastBox)+boxScore(s.lastBox)));on('statLastBox',()=>popup('最新試合詳細',opponentPanel46(s.lastBox)+boxScore(s.lastBox)));document.querySelectorAll('[data-school-stat]').forEach(b=>b.onclick=()=>{schoolStatMode=b.dataset.schoolStat;schoolSort='default';render();});document.querySelectorAll('[data-school-period]').forEach(b=>b.onclick=()=>{schoolPeriod=b.dataset.schoolPeriod;render();});if(document.querySelector('#schoolStatSort'))document.querySelector('#schoolStatSort').onchange=e=>{schoolSort=e.target.value;render();};on('backup',()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({...s,archives40:archives(false),teams46:read46()})],{type:'application/json'}));a.download=`Koshien-Y${s.year}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);});on('import',()=>document.querySelector('#file').click());const f=document.querySelector('#file');if(f)f.onchange=async()=>{try{let x=restore(JSON.parse(await f.files[0].text()));if(confirm('現在の保存を置き換えますか？'))act(()=>{preserve(x.archives40??[]);delete x.archives40;
  if(Array.isArray(x.teams46)){
   const existing=read46(),ids=new Set(existing.map(t=>t.id));
@@ -157,9 +159,9 @@ function freshmen() {
   const full=eventConfig(s).effect==='full';
   const talent=members.find(p=>p.talentEvent);
   const intro=full ? banner({photo:talent?'bat':'stadium',label:s.year+'年目  /  4月',title:talent?'天才現る':'新入部員',detail:talent?talent.name+' 入部！':members.length+'人が仲間に加わった',tone:talent?'prism':'gold'}) : '';
-  popup('新入部員紹介・'+members.length+'人',intro+'<p class="note">得意分野は現在の能力、伸びやすさは練習適性から判定。個別指示の参考にしよう。</p>'+members.map(p=>{
+  popup('新入部員紹介・'+members.length+'人',intro+paths48()+'<p class="note">得意分野は現在の能力、伸びやすさは練習適性から判定。個別指示の参考にしよう。</p>'+members.map(p=>{
     const f=freshmanProfile(p,s.seed);
-    return `<div class="game"><small>#${p.number}</small> <b>${esc(p.name)}</b> ${p.star?'★ '+esc(p.star)+' ':p.rebornFrom?'★ 転生 ':''}${p.diamond?'◆ 原石・高潜在能力 ':''}${p.talentEvent?'★ 天才型 ':''}${[...(p.pitch?['P']:[]),...Object.keys(p.positions)].map(posBadge).join('')}　${f.personality}<br><small>${traitHints[f.personality]}</small>
+    return `<div class="game"><small>#${p.number}</small> <b>${name48(p)}</b> ${p.scoutRank?'推薦 '+p.scoutRank:''} ${p.star?'★ '+esc(p.star)+' ':p.rebornFrom?'★ 転生 ':''}${p.diamond?'◆ 原石・高潜在能力 ':''}${p.talentEvent?'★ 天才型 ':''}${[...(p.pitch?['P']:[]),...Object.keys(p.positions)].map(posBadge).join('')}　${f.personality}<br><small>${traitHints[f.personality]}</small>
     <br>得意　${skillNames[f.best]} ${f.value}${f.best==='velocity'?' km/h':''}　<span class="growth">練習適性　${skillNames[f.aptitude]} ×${trainingAptitude(p,f.aptitude).toFixed(2)}</span></div>`;
   }).join(''));
 }
@@ -247,7 +249,7 @@ function showSamples(config) {
   menu.prepend(sample);
 }
 
-import {lockTwoWay45,manager,spring32,startConversions,cancelConversion,syncConversion,job} from './school-engine.js?v=047';
+import {lockTwoWay45,manager,spring32,startConversions,cancelConversion,syncConversion,job} from './school-engine.js?v=048';
 var checkpoint;
 function remember(kind){
  checkpoint={kind,before:structuredClone(s)};
@@ -298,7 +300,7 @@ function advice(){
  return '<button id="manager32" style="display:flex;width:100%;gap:10px;align-items:center;text-align:left;margin-bottom:4px;background:#fff9e9;color:#153952">'+portrait(s.art??2)+'<span><b>'+m.name+' ・ '+m.grade+'年　› 部室・育成設定</b><br>'+esc(report40()||text.slice(0,2).join(' '))+homeNote41()+'</span></button>'+undoControl('week');
 }
 function desk(members,rival,list){
- const m=manager(s),item=p=>[p.id,(p.star?'★ '+p.star+' ':'')+p.name+'（'+p.grade+'年）'];
+ const m=manager(s),item=p=>[p.id,(p.star?'★ '+p.star+' ':'')+p.name+'（'+p.grade+'年） 総合'+playerScore(effective45(p))];
  
  const picks=members.slice().sort((a,b)=>Number(!!b.star)-Number(!!a.star)).map(item);
  return `<h3>マネージャー　${m.name}（${m.grade}年）</h3>
@@ -344,7 +346,7 @@ function growth32(a=s.last?.growth){
  const gains=a.changes.filter(x=>x.n>0).map(x=>esc(x.name)+' '+skillNames[x.k]+'＋'+x.n);
  return (a.mvp?'<p class="star46">★ 自校の活躍選手　'+esc(a.mvp)+'</p>':'')+eventCards(a.events,s,true)+'<details open><summary>試合での成長</summary>'+(gains.join(' ／ ')||'通常の能力上昇なし')+'</details>';
 }
-import {afterLoss,meetMirai,recoveryPractice} from './school-engine.js?v=047';
+import {afterLoss,meetMirai,recoveryPractice} from './school-engine.js?v=048';
 function trainAgain(focus,mode='manual',weeks=1){
  const old=s,prior=checkpoint;
  let r;
@@ -400,7 +402,7 @@ function recoveryPanel(){
  return `<section class="rebuild"><h2>敗退後の練習</h2><small>${s.season==='summer'?'1・2年生':'現役部員'}で練習し、他校の試合を1ラウンド進めます。</small>
  <div class="practice-grid compact-grid">${Object.entries(focusNames).map(([id,name])=>`<button data-train="${id}">${name}</button>`).join('')}</div>
  <button id="round">練習せず進める</button>${campAvailable(s)?'<details><summary>練習の代わりに合宿する</summary>'+campPanel()+'</details>':''}</section>`;
-}import {regionOf,prestige,friendly,recordSplit} from './school-engine.js?v=047';
+}import {regionOf,prestige,friendly,recordSplit} from './school-engine.js?v=048';
 function statValue(p,key,st){
  const m=metrics(st);
  return ({score:p.score??playerScore(p),hr:st?.b[6]??0,avg:m.avg,hit:st?.b[3]??0,rbi:st?.b[11]??0,win:st?.p[11]??0,k:st?.p[7]??0,ra:m.ra9})[key]??p.ratings?.[key]??p.pitch?.[key]??null;
@@ -442,15 +444,15 @@ function rivalSearch(q,rival){
  const region=q('region34'),pref=q('pref34'),sort=q('rivalSort'),pick=q('outside32');
  const choices=(arr,title)=>options([['',title],...[...new Set(arr)].map(t=>[t,t])],'');
  region.innerHTML=choices(schools.map(t=>regionOf(t.id)),'全地区');
- sort.innerHTML=options([['star','特殊・転生優先'],['region','地区順'],['pref','都道府県順'],['score','総合能力順'],['rank','同学年全国順位'],...Object.entries(skillNames)],'star');
+ sort.innerHTML=options([['star','見送り・特殊・転生優先'],['region','地区順'],['pref','都道府県順'],['score','総合能力順'],['rank','同学年全国順位'],...Object.entries(skillNames)],'star');
  const cmp=(a,b)=>schools.indexOf(name(a))-schools.indexOf(name(b));
  let target=s.rival?.manual&&rival?.other.id===s.rival.other?s.rival.other:'';
  function refresh(){
   const key=sort.value;
   const list=outside.filter(p=>(!region.value||regionOf(p.team)===region.value)&&(!pref.value||name(p).pref===pref.value));
-  const val=p=>key==='star'?(p.star?2:p.hidden?1:0):statValue(p,key)??-1;
+  const val=p=>key==='star'?(p.scoutedBy===s.selected?3:p.star?2:p.hidden?1:0):statValue(p,key)??-1;
   list.sort((a,b)=>key==='rank'?rankOf(a)-rankOf(b):key==='pref'?cmp(a,b):key==='region'?regionOf(a.team).localeCompare(regionOf(b.team),'ja')||cmp(a,b):val(b)-val(a)||rankOf(a)-rankOf(b));
-  pick.innerHTML=options([['','自動選出'],...list.map(p=>[p.id,(p.star||p.hidden?'★ ':'')+p.name+' '+p.grade+'年・'+rankOf(p)+'位 ／ '+(skillNames[key]?skillNames[key]+(statValue(p,key)??'—'):'総合'+playerScore(p))+' ／ '+name(p).pref+' '+name(p).name])],target);
+  pick.innerHTML=options([['','自動選出'],...list.map(p=>[p.id,(p.scoutedBy===s.selected?'見送り '+p.scoutRank+'・':p.star||p.hidden?'★ ':'')+p.name+' '+p.grade+'年・'+rankOf(p)+'位 ／ '+(skillNames[key]?skillNames[key]+(statValue(p,key)??'—'):'総合'+playerScore(p))+' ／ '+name(p).pref+' '+name(p).name])],target);
  }
  function change(){pref.innerHTML=choices(schools.filter(t=>!region.value||regionOf(t.id)===region.value).map(t=>t.pref),'全都道府県');refresh()}
  region.onchange=change;pref.onchange=sort.onchange=refresh;pick.onchange=()=>target=pick.value;change();
@@ -461,7 +463,7 @@ function pitching42(q){
 }
 function pitcherTable(ps){
  return '<div class="pitch42"><div><b>投手</b><b>球速</b><b>制球</b><b>スタミナ</b><b>変化量</b></div>'+
- ps.filter(p=>p.pitch).map(effective45).sort((a,b)=>b.pitch.velocity-a.pitch.velocity).map(p=>'<div><b>'+esc(p.name)+' <small>'+p.grade+'年</small></b>'+pitching42(p.pitch)+'</div>').join('')+'</div><small>球速順（km/h）・二刀流と特殊能力補正を含む</small>';
+ ps.filter(p=>p.pitch).map(effective45).sort((a,b)=>b.pitch.velocity-a.pitch.velocity).map(p=>'<div><b>'+name48(p)+' <small>'+p.grade+'年</small></b>'+pitching42(p.pitch)+'</div>').join('')+'</div><small>球速順（km/h）・二刀流と特殊能力補正を含む</small>';
 }
 function candidate43(p){
  const current=positions.filter(k=>fits42(p,k)).map(k=>POS_JP[k]).join('・');
@@ -507,7 +509,7 @@ function scheduleFriendly(){
 function admissionPick(v){
  return `<label>自校への特別入学<select id="admit34">${options([['boost','優遇あり（毎春 約33％）'],['normal','優遇なし（10％）'],['off','自校への自動転生なし']],v)}</select></label>`;
 }
-import {worldStatus,playWorld} from './school-engine.js?v=047';
+import {worldStatus,playWorld} from './school-engine.js?v=048';
 function worldPanel(){
  const w=worldStatus(s);
  if(!w)return '';
@@ -560,7 +562,7 @@ function bindBoard(f,ps){
    const st=s.stats[p.id],m=metrics(st);
    const skill=AB.map(k=>`<i class="grade${rank(p.ratings[k])}">${p.ratings[k]}</i>`).join('');
    const stat=`<span>${avg(m.avg)}</span><span>${st?.b[6]??0}</span><span>${st?.b[11]??0}</span><span>${st?.b[13]??0}</span>`;
-   return `<button type="button" class="unit35 ${!fits42(p,pos)?'unfit42':''} ${!bench&&pos===selected?'picked35':''} ${!bench&&pos===guard?'guard43':''}" ${bench?'data-sub="'+esc(p.id)+'"':'data-slot="'+pos+'"'}><span>${n}</span>${posBadge(pos)}<strong>${esc(p.name)}<small>${p.grade}年</small></strong>${mode==='skill'?skill:stat}</button>`;
+   return `<button type="button" class="unit35 ${!fits42(p,pos)?'unfit42':''} ${!bench&&pos===selected?'picked35':''} ${!bench&&pos===guard?'guard43':''}" ${bench?'data-sub="'+esc(p.id)+'"':'data-slot="'+pos+'"'}><span>${n}</span>${posBadge(pos)}<strong>${name48(p)}<small>${p.grade}年</small></strong>${mode==='skill'?skill:stat}</button>`;
   };
   grid.className=mode==='skill'?'':'stat35';
   grid.innerHTML='<div class="unit35 head35"><span>打</span><span>守</span><span>選手</span>'+(mode==='skill'?['ミ','パ','走','肩','守','捕','眼']:['打率','本','点','盗']).map(k=>'<span>'+k+'</span>').join('')+'</div>'+rows.map(x=>line(at(x.dataset.order),x.dataset.order,x.value)).join('');
@@ -627,7 +629,7 @@ function bindBoard(f,ps){
  f.querySelector('#mode35').onclick=e=>{mode=mode==='skill'?'stats':'skill';e.target.textContent=mode==='skill'?'成績を見る':'能力を見る';refresh()};
  f.addEventListener('change',e=>{guard='';reserve46='';repin=e.target.matches('[data-rotation],[data-middle],#closer');refresh()});refresh();
 }
-import {initCareer,offers,worldLive,worldSetup,matchView,upcoming,analysis40,summerSize} from './school-engine.js?v=047';
+import {initCareer,offers,worldLive,worldSetup,matchView,upcoming,analysis40,summerSize} from './school-engine.js?v=048';
 const pastKey=KEY+':hall40';
 const areaNames=['北海道','東北','関東','東京','北信越','東海','近畿','中国','四国','九州'];
 function area40(id){
@@ -865,7 +867,7 @@ function compact45(slots,starting){
  slots.map(({id,pos},i)=>{
   const p=effective45(s.players[id]);
   const tag=starting?'button':'div';
-  return '<'+tag+' class="row45" '+(starting?'data-detail45="'+esc(id)+'"':'')+'><span>'+(starting?i+1:p.grade)+'</span>'+posBadge(pos)+'<b>'+esc(p.name)+(starting?' <small>'+p.grade+'年</small>':'')+'</b>'+AB.map(k=>chip42(p.ratings[k])).join('')+'</'+tag+'>'+
+  return '<'+tag+' class="row45" '+(starting?'data-detail45="'+esc(id)+'"':'')+'><span>'+(starting?i+1:p.grade)+'</span>'+posBadge(pos)+'<b>'+name48(p)+(starting?' <small>'+p.grade+'年</small>':'')+'</b>'+AB.map(k=>chip42(p.ratings[k])).join('')+'</'+tag+'>'+
    (starting?'':'<div class="sub45">'+positions.filter(k=>fits42(p,k)).map(posBadge).join(' ')+'　打率 '+avg(metrics(s.stats[id]).avg)+(p.pitch?'　'+p.pitch.velocity+' km/h':'')+'</div>');
  }).join('')+'</div>';
 }
@@ -919,7 +921,7 @@ function team46(ps){
  if(!ps?.length)return '<small>対象選手なし</small>';
  const labels=['年','守','選手','ミ','パ','走','肩','守','捕','眼'];
  return '<div class="board45"><div class="row45 head45">'+labels.map(x=>'<span>'+x+'</span>').join('')+'</div>'+
- ps.map(p=>'<div class="row45"><span>'+p.grade+'</span>'+posBadge(p.pitch?'P':Object.keys(p.positions)[0])+'<b>'+esc(p.name)+'</b>'+AB.map(k=>chip42(p.ratings[k])).join('')+'</div>'+
+ ps.map(p=>'<div class="row45"><span>'+p.grade+'</span>'+posBadge(p.pitch?'P':Object.keys(p.positions)[0])+'<b>'+name48(p)+'</b>'+AB.map(k=>chip42(p.ratings[k])).join('')+'</div>'+
  (p.skills45?.length||Object.keys(p.positions).length>1||p.pitch&&Object.keys(p.positions).length?'<div class="sub45">'+positions.filter(k=>fits42(p,k)).map(posBadge).join(' ')+skillTags45(p)+'</div>':'')).join('')+
  '</div><h3>投手能力</h3>'+pitcherTable(ps);
 }
@@ -954,4 +956,68 @@ function shelf46(){
   const i=+b.dataset.remove46;
   if(confirm(teams[i].title+'の記録を削除しますか？'))update(teams.filter((_,j)=>i!==j));
  });
+}
+
+import {scouts48,research48,range48,reveal48,rarity48} from './school-engine.js?v=048';
+function name48(p){
+ const colors=[p.pitch&&'#ff9297',p.positions?.C&&'#94ccff',['1B','2B','3B','SS'].some(k=>p.positions?.[k])&&'#ffe175',['LF','CF','RF'].some(k=>p.positions?.[k])&&'#87e6aa'].filter(Boolean);
+ if(!colors.length)return esc(p.name);
+ const stops=colors.map((v,i)=>v+' '+i*100/colors.length+'% '+(i+1)*100/colors.length+'%');
+ return '<span class="name48" style="background:linear-gradient(110deg,'+stops.join(',')+')">'+esc(p.name)+'</span>';
+}
+function paths48(){
+ return s.destinations48?.length?'<details class="game"><summary>昨年度の候補の進学先</summary>'+s.destinations48.map(v=>'<p>'+esc(v.name)+'　'+v.rank+' ／ '+esc(getSchool(v.team).name)+'</p>').join('')+'</details>':'';
+}
+// The approved concept sheet doubles as an atlas. Clip illustrations only.
+function art48(pos,rank){
+ const areas=rank?[[19,743,280,249],[333,743,280,249],[616,743,285,249],[910,743,279,249],[1200,738,303,254]][rarity48.indexOf(rank)]:
+ pos==='P'?[573,175,442,354]:pos==='C'?[1075,65,435,170]:pos.endsWith('F')?[1070,521,440,167]:[1070,318,440,126];
+ const [x,y,w,h]=areas;
+ return '<span aria-hidden="true" class="art48" style="aspect-ratio:'+w+'/'+h+';background-size:'+153600/w+'% auto;background-position:'+100*x/(1536-w)+'% '+100*y/(1024-h)+'%"></span>';
+}
+function board48(index,flash=false){
+ const a=scouts48(s),march=s.calendarWeek>=44,done=s.phase==='done'&&s.season==='winter';
+ const j=a.open?a.pick:(index??Math.max(0,a.pick)),c=a.pool[j],ready=s.phase==='training'&&s.calendarWeek<trainingEnd(s)&&!s.pending;
+ const keys=c.pos==='P'?['velocity','control','stamina','break']:AB;
+ const pos=k=>k==='P'?'投手':k==='C'?'捕手':k.endsWith('F')?'外野手':k==='SS'?'遊撃手':POS_JP[k]+'塁手';
+ const row=(x,i)=>`<button data-pool="${i}" aria-pressed="${i===j}">${art48(x.pos)}<span><b>${esc(x.name)}</b>　${pos(x.pos)}<br><small>${x.season}　${x.checked?'調査済':'未調査'}　才能 ${range48(x,'talent')}</small></span><em>${a.pick===i?'推薦':'›'}</em></button>`;
+ const card=(d,i)=>{
+  const r=d.scoutRank,k=rarity48.indexOf(r);
+  return `<article class="recruit48 rank${k} ${flash&&eventConfig(s).effect!=='off'&&i===Number(!!a.again)?(k===4&&eventConfig(s).effect==='full'?'prism48':'appear48'):''}">
+   <div class="hero48">${art48('',r)}${art48(c.pos)}<strong>${r}</strong></div>
+   <h3>${['普通','優秀','原石','天才','怪物'][k]}　${esc(c.name)} ／ ${pos(c.pos)}</h3>
+   <div class="numbers48">${keys.map(key=>'<span>'+skillNames[key]+' <b>'+(d.pitch?.[key]??d.ratings[key])+(key==='velocity'?' km/h':'')+'</b></span>').join('')}</div>
+   ${a.final?'<b>入部決定</b>':'<button class="primary" data-admit="'+i+'">'+(a.again?(i?'再抽選':'初回')+'の結果で':'')+'入部決定</button>'}</article>`;
+ };
+ let body='<section class="scout48"><small>'+dateLabel(s)+'　'+prestige(s).label+' ／ 推薦枠 1人</small>';
+ if(!a.open){
+  body+='<p>候補をタップして比較。3月の抽選まで変更できます。</p><div class="pool48">'+a.pool.map(row).join('')+'</div>'+
+   '<h3>'+esc(c.name)+'　'+pos(c.pos)+' ／ 才能 '+range48(c,'talent')+'</h3><div class="numbers48">'+keys.map(k=>'<span>'+skillNames[k]+' <b>'+range48(c,k)+'</b></span>').join('')+'</div>'+
+   '<div class="buttons48"><button id="check48" '+(!ready||c.checked?'disabled':'')+'>'+(c.checked?'調査済み':'追加調査・1週')+'</button><button id="pick48" class="primary">'+(a.pick===j?'推薦を解除':'推薦に指名')+'</button></div>'+
+   '<small>夏と秋に各1人追加。練習期間中、各1回だけ練習の代わりに調査できます。才能は主な能力の上限の目安です。</small>';
+  if(march&&a.pick>=0)body+='<button class="primary" id="draw48">'+esc(a.pool[a.pick].name)+' の抽選へ</button>';
+  if(done&&a.pick<0)body+='<button id="skip48">推薦なしで監督の進路へ</button>';
+ }else{
+  body+='<h3>3月　スカウト結果</h3><div class="compare48">'+(a.final?card(c.draws[a.choice],a.choice):c.draws.slice(0,a.again?2:1).map(card).join(''))+'</div>';
+  if(!a.final&&!a.again)body+='<button id="again48" '+(!left('week')?'disabled':'')+'>再抽選は1回限り（1週戻ると共通・残り'+left('week')+'回）</button>';
+  if(a.final&&done)body+='<button class="primary" id="go48">監督の進路へ</button>';
+ }
+ const d=popup('中学生スカウト',body+paths48()+'</section>');
+ if(flash)playEffect(eventConfig(s),c.draws[Number(!!a.again)].scoutRank==='UR'?'champion':'great');
+ const set=(id,fn)=>{const b=d.querySelector('#'+id);if(b)b.onclick=fn};
+ function change(fn,next=j,show=false){
+  const before=structuredClone(s);
+  try{fn();save();checkpoint=null;render();board48(next,show)}
+  catch(e){s=before;board48();alert(e.message)}
+ }
+ d.querySelectorAll('[data-pool]').forEach(b=>b.onclick=()=>board48(+b.dataset.pool));
+ const active=d.querySelector('[aria-pressed=true]');
+ if(active)active.parentNode.scrollTop=active.offsetTop-55;
+ set('pick48',()=>change(()=>a.pick=a.pick===j?-1:j));
+ set('check48',()=>{if(confirm('練習1週を使い、'+c.name+'を調査しますか？'))change(()=>research48(s,j))});
+ set('draw48',()=>{if(confirm(a.pool[a.pick].name+'に推薦を確定しますか？'))change(()=>reveal48(s),a.pick,true)});
+ set('again48',()=>{if(confirm('やり直し権を1回使いますか？ 初回の結果も選べます。'))change(()=>reveal48(s,true),a.pick,true)});
+ d.querySelectorAll('[data-admit]').forEach(b=>b.onclick=()=>{if(!a.again||confirm('この結果で確定しますか？'))change(()=>{a.choice=+b.dataset.admit;a.final=true})});
+ set('skip48',()=>{if(confirm('全候補が他校に進学します。推薦を見送りますか？'))march40()});
+ set('go48',march40);
 }

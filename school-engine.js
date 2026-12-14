@@ -90,13 +90,13 @@ export function beginLive(s){if(!s.pending)throw Error('試合がありません
 export function finishLive(s,g){const m=s.pending;if(!m||g.index!==m.index||g.teams[0]!==m.away||g.teams[1]!==m.home)throw Error('試合不一致');const winner=commit(s,m,g);if(!winner){m.index=s.serial++;return false;}s.queue.out[m.group].push(winner);s.pending=null;nextRound(s);return true;}
 export function advanceAfterSummer(s){if(s.worldInput)throw Error('代表戦が進行中です');if(!['summerDone','done'].includes(s.phase)||s.season!=='summer')throw Error('夏大会未終了');s.baton=null;passBaton(s);finishSummer(s);}
 export function nextYear(s,dest=s.selected){
- if(!schools.some(t=>t.id===dest))throw Error('異動先が不正です');initCareer(s);if(s.phase!=='done'||s.season!=='winter')throw Error('春大会未終了');const cohort=Object.values(s.players).filter(p=>p.grade===3).map(p=>playerScore(p));const incoming=new Map([...new Set([...s.posts.map(p=>p.id),dest])].map(id=>[id,prestige(s,id).bonus]));s.year++;s.exhibitionYear={};const ec=eventConfig(s),events=[];s.yearStatsYear=s.year;s.yearStats={};s.yearStatsPartial=false;s.lastBox=null;for(const t of schools){
+ if(!schools.some(t=>t.id===dest))throw Error('異動先が不正です');initCareer(s);const class48=scoutClass48(s);if(s.phase!=='done'||s.season!=='winter')throw Error('春大会未終了');const cohort=Object.values(s.players).filter(p=>p.grade===3).map(p=>playerScore(p));const incoming=new Map([...new Set([...s.posts.map(p=>p.id),dest])].map(id=>[id,prestige(s,id).bonus]));s.year++;s.exhibitionYear={};const ec=eventConfig(s),events=[];s.yearStatsYear=s.year;s.yearStats={};s.yearStatsPartial=false;s.lastBox=null;for(const t of schools){
  const admit=i=>{const n=makePlayer(t,s.year,i,1,s.seed);if(incoming.has(t.id))recruitBoost(n,incoming.get(t.id),s.seed);const er=rng(hash(`${s.seed}/talent/${n.id}`));if(eventRoll(er,ec.talent)){const e=talentPlayer(n,er);if(e&&t.id===dest)events.push({...e,team:t.id,year:s.year,date:`${s.year}年目 4月 第1週`});}s.players[n.id]=n;};
  const ps=Object.values(s.players).filter(p=>p.team===t.id);for(const p of ps){if(p.grade===3){if(t.id===s.selected||s.stats[p.id])s.graduates.push({school:t.id,id:p.id,name:p.name,year:s.year-1,skills45:[...(p.skills45??[])],diamond:p.diamond,star:p.star,identity:p.identity,potential:{...p.potential},pitchPotential:p.pitchPotential&&{...p.pitchPotential},bats:p.bats,throws:p.throws,trajectory:p.trajectory,ratings:{...p.ratings},pitch:p.pitch?{...p.pitch}:null,positions:{...p.positions},stories:p.stories??[],twoWay:p.twoWay===true,grade:p.grade,entry:p.entry,type:p.type,talent:p.talentEvent===true,score:playerScore(p),cohortRank:1+cohort.filter(v=>v>playerScore(p)).length,cohortSize:cohort.length,friendly:s.exhibition?.[p.id],stats:s.stats[p.id]??empty()});delete s.players[p.id];const i=Number(p.id.split('-').at(-1));if(i<18)admit(i);delete s.stats[p.id];if(s.exhibition)delete s.exhibition[p.id];}else{p.grade++;p.age++;p.active=true;}}
  // Only the original 18 slots recur. Each cohort has two optional numbers.
  const extra=prestige(s,t.id).intake-6;
  for(let j=0;j<extra;j++)admit(18+2*(s.year%3)+j);
- const l=s.lineups[t.id]??{};for(const k of Object.keys(l)){if(Array.isArray(l[k])&&k!=='order')l[k]=l[k].filter(id=>s.players[id]);else if(typeof l[k]==='string'&&!['dh'].includes(k)&&!s.players[l[k]])delete l[k];}}s.week=0;s.calendarWeek=0;s.trainingLog=[];s.phase='training';s.season='summer';s.bracket=[];s.log=[];s.last=null;s.qualified=false;s.champion=null;s.starts={};s.queue=null;s.pending=null;s.springField=[];rebirth(s);moveSchool(s,dest);spring32(s);scoutPotential(s);tuneRoster47(s,false);
+ const l=s.lineups[t.id]??{};for(const k of Object.keys(l)){if(Array.isArray(l[k])&&k!=='order')l[k]=l[k].filter(id=>s.players[id]);else if(typeof l[k]==='string'&&!['dh'].includes(k)&&!s.players[l[k]])delete l[k];}}s.week=0;s.calendarWeek=0;s.trainingLog=[];s.phase='training';s.season='summer';s.bracket=[];s.log=[];s.last=null;s.qualified=false;s.champion=null;s.starts={};s.queue=null;s.pending=null;s.springField=[];rebirth(s);moveSchool(s,dest);spring32(s);scoutPotential(s);tuneRoster47(s,false);admit48(s,class48,events);
 events.splice(0,events.length,...events.filter(e=>!s.players[e.id]?.rebornFrom));s.lastGrowthEvents=events;rememberEvents(s,events);s.retries={};delete s.conditionWeek;delete s.matchRetry;}
 export function saveLineup(s,order,field,rotation,middle,closer){if(s.worldInput)throw Error('代表戦が進行中です');const ps=ownRoster(s).filter(p=>p.active);const pos=['C','1B','2B','3B','SS','LF','CF','RF','P'];if(order.length!==9||new Set(order).size!==9||order.some(x=>!pos.includes(x)))throw Error('打順の守備位置は重複不可');const ids=Object.values(field).filter(Boolean),pitchIds=[...rotation,...middle,...(closer?[closer]:[])].filter(Boolean);if(new Set(ids).size!==ids.length||ids.some(id=>!ps.some(p=>p.id===id)))throw Error('野手の重複・無効選手');if(Object.keys(field).some(k=>!pos.includes(k)||k==='P'))throw Error('無効な守備位置');if(new Set(pitchIds).size!==pitchIds.length||pitchIds.some(id=>!ps.some(p=>p.id===id&&p.pitch)))throw Error('投手起用の重複・無効選手');s.lineups[s.selected]={dh:'off',...field,order:order.map(x=>x==='P'?'DH':x),rotation:rotation.filter(Boolean),middle:middle.filter(Boolean),closer:closer||null};lockTwoWay45(s);syncConversion(s);}
 export function ownRoster(s){return Object.values(s.players).filter(p=>p.team===s.selected);}
@@ -395,7 +395,7 @@ export function rivalInfo(s) {
   if(!other?.active||other.team===s.selected||actor.id!==s.rival?.actor){
     const pref=school(s.selected).pref;
     const targets=Object.values(s.players).filter(p=>p.active&&p.team!==s.selected&&p.grade===actor.grade);
-    const stars=targets.filter(p=>p.star);const local=stars.length?stars:targets.filter(p=>school(p.team).pref===pref);
+    const scouts=targets.filter(p=>p.scoutedBy===s.selected);const stars=scouts.length?scouts:targets.filter(p=>p.star);const local=stars.length?stars:targets.filter(p=>school(p.team).pref===pref);
     const score=playerScore(actor);
     other=(local.length?local:targets).sort((a,b)=>Math.abs(playerScore(a)-score)-Math.abs(playerScore(b)-score))[0];
   }
@@ -1148,4 +1148,103 @@ function shapeWorld47(s,team,ps,idx){
   ps[i].ratings.contact=level-25-roll(12);
   ps[i].ratings.power=level-22-roll(13);
  }
+}
+
+// Scouting. Keep the year's pool and both possible draws stable across saves.
+const odds48=[[44.9,20,32,3,.1],[43.8,23,29,4,.2],[42.5,27,25,5,.5],[39,32,21,7,1],[34,37,17,10,2],[30,40,15,12,3]];
+export const rarity48=['C','R','SR','SSR','UR'];
+function profile48(c,level,seed){
+ const r=rng(hash(seed)),roll=r()*100;
+ let total=0,i=odds48[level].findIndex(x=>(total+=x)>roll);
+ if(i<0)i=4;
+ const jitter=n=>Math.floor(r()*(2*n+1))-n;
+ const ratings={},potential={},pitch=c.pos==='P'?{}:null,pitchPotential=pitch?{}:null;
+ for(const k of AB){
+  const main=c.key===k;
+  ratings[k]=clamp(c.base[k]+[0,7,2,17,23][i]+jitter(4),20,96);
+  if(i===4&&main)ratings[k]=92+Math.floor(r()*6);
+  potential[k]=clamp(Math.max(ratings[k]+16,[65,78,103,98,109][i]+jitter(9)),1,120);
+ }
+ if(pitch){
+  pitch.velocity=c.speed+[0,3,1,7,10][i]+jitter(2);
+  pitch.break=c.spin+[0,1,0,3,5][i]+jitter(1);
+  pitchPotential.velocity=Math.min(170,pitch.velocity+[12,14,30,20,22][i]);
+  pitchPotential.break=pitch.break+[6,8,17,12,14][i];
+  for(const k of ['control','stamina']){
+   pitch[k]=c.base[k]+[0,8,2,18,23][i]+jitter(4);
+   if(i===4&&k===c.key)pitch[k]=92+Math.floor(r()*6);
+   pitchPotential[k]=Math.min(120,Math.max(pitch[k]+15,[65,80,106,100,112][i]+jitter(6)));
+  }
+ }
+ const peak=Math.max(...Object.values(pitch?[pitchPotential.control,pitchPotential.stamina]:potential));
+ return {ratings,potential,pitch,pitchPotential,diamond:i===2,scoutRank:rarity48[i],talentIndex:[65,75,85,100].filter(v=>peak>=v).length};
+}
+export function scouts48(s){
+ if(s.scouts48?.year!==s.year){
+  const level='FEDCBA'.indexOf(prestige(s).label[0]);
+  s.scouts48={year:s.year,team:s.selected,level,count:3+Math.floor(level/2),pool:[],pick:-1,choice:0};
+ }
+ const a=s.scouts48,n=a.count+Number(s.calendarWeek>=12)+Number(s.calendarWeek>=20);
+ while(a.pool.length<n){
+  const j=a.pool.length,seed=[s.seed,s.year,a.team,'scout',j].join('/'),r=rng(hash(seed)),pick=x=>x[Math.floor(r()*x.length)];
+  const pos=j===0?'P':j===1?pick(['SS','3B','2B','1B']):j===2?pick(['CF','LF','RF']):pick(positions);
+  const key=pos==='P'?pick(['control','stamina']):pick(AB.slice(0,6));
+  const c={pos,key,base:{},speed:121+Math.floor(r()*11),spin:5+Math.floor(r()*5),season:j<a.count?'春':j===a.count?'夏':'秋'};
+  do{c.name=pick(surname.default.split(' '))+' '+pick(given)}while(a.pool.some(x=>x.name===c.name));
+  for(const k of [...AB,'control','stamina'])c.base[k]=k===key?52+Math.floor(r()*10):30+Math.floor(r()*22);
+  c.draws=[0,1].map(x=>profile48(c,a.level,seed+'/'+x));
+  a.pool.push(c);
+ }
+ return a;
+}
+export function range48(c,k){
+ const v=c.draws.map(d=>k==='talent'?d.talentIndex:(d.pitch?.[k]??d.ratings[k]));
+ let lo=Math.min(...v),hi=Math.max(...v);
+ if(k==='talent'){
+  const labels=['D','C','B','A','S'];
+  if(lo===hi){if(hi<4)hi++;else lo--}
+  return labels[Math.max(0,lo-(c.checked?0:1))]+'〜'+labels[Math.min(4,hi+(c.checked?0:1))];
+ }
+ const pad=(k==='break'?1:k==='velocity'?2:4)*(c.checked?1:3);
+ return Math.max(1,lo-pad)+'〜'+Math.min(k==='break'?35:k==='velocity'?175:120,hi+pad);
+}
+export function research48(s,j){
+ const a=scouts48(s),c=a.pool[j];
+ if(!c||c.checked||a.open||s.pending||s.phase!=='training'||s.calendarWeek>=trainingEnd(s))throw Error('追加調査は練習期間中に各候補1回までです');
+ c.checked=true;s.calendarWeek++;s.week++;
+}
+export function reveal48(s,again=false){
+ const a=scouts48(s);
+ if(s.calendarWeek<44||!a.pool[a.pick]||!!a.open!==again||a.final)throw Error('3月に推薦選手を指名してください');
+ if(again){
+  s.retries??={};
+  if(a.again||(s.retries.week??0)>=2)throw Error('再抽選できません');
+  s.retries.week=(s.retries.week??0)+1;a.again=true;
+ }
+ a.open=true;
+}
+function scoutClass48(s){
+ const a=scouts48(s);
+ if(a.pick>=0&&!a.final)throw Error('推薦結果を確定してください');
+ const other=shuffle(schools.filter(t=>t.id!==a.team).map(t=>t.id),rng(hash(s.seed+'/schools48/'+s.year)));
+ return a.pool.map((c,j)=>({c,from:a.team,team:j===a.pick?a.team:other.pop(),d:c.draws[j===a.pick?a.choice:0]}));
+}
+function admit48(s,entries,events){
+ const roster=Object.values(s.players);
+ s.destinations48=[];
+ for(const {c,team,from,d} of entries){
+  const score=p=>Number(!!p.pitch!==(c.pos==='P'))*100+Number(!p.positions[c.pos])*3+Number(!!p.talentEvent)*10;
+  const slot=roster.filter(p=>p.team===team&&p.grade===1&&!p.rebornFrom&&!p.star&&!p.hidden).sort((x,y)=>score(x)-score(y))[0];
+  if(!slot)throw Error('推薦入学枠がありません');
+  const {talentIndex,...data}=d;
+  const p=makePlayer(school(team),s.year,positions.indexOf(c.pos),1,s.seed);
+  Object.assign(p,data,{id:slot.id,number:slot.number,name:c.name,scoutedBy:from,trajectory:d.ratings.power>=75?3:2});
+  // Keep the team's planned pitching depth even in a class with two reserved pitchers.
+  if(slot.pitch&&!p.pitch){p.pitch=slot.pitch;p.pitchPotential=slot.pitchPotential;p.twoWay=true}
+  if(!slot.pitch&&p.pitch){p.positions=slot.positions;p.twoWay=true}
+  s.players[p.id]=p;
+  s.destinations48.push({id:p.id,team,name:c.name,rank:p.scoutRank,from});
+  for(let i=events.length-1;i>=0;i--)if(events[i].id===slot.id)events.splice(i,1);
+ }
+ delete s.scouts48;
 }
