@@ -1,4 +1,5 @@
-import {eventConfig, gameHighlight, playEffect, rankEvents, skillLabels} from './chronicle-events.js?v=045';
+import {player49,gameName49,text49} from './names49.js?v=049';
+import {eventConfig, gameHighlight, playEffect, rankEvents, skillLabels} from './chronicle-events.js?v=049';
 
 const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, c =>
   ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[c]));
@@ -13,8 +14,8 @@ export function banner({photo, label, title, detail, tone}) {
   return `<div class="kc-scene kc-${tone}" data-shot="${photo}">
     <img src="scenes/${photo}.webp" alt="">
     <div class="kc-sparks" aria-hidden="true">${sparks}</div>
-    <div class="kc-copy"><span>${escapeHTML(label)}</span>
-      <strong>${escapeHTML(title)}</strong><b>${escapeHTML(detail)}</b>
+    <div class="kc-copy"><span>${text49(label)}</span>
+      <strong>${text49(title)}</strong><b>${text49(detail)}</b>
     </div>
   </div>`;
 }
@@ -131,12 +132,12 @@ export function matchBanner(g, s) {
   else if (!g.score[1-side]) shot = scene('pitch', label, '完封勝利', score, 'blue');
   else shot = scene('bench', label, '勝利！', score);
   let html = banner(shot);
-  if (play) html += `<div class="kc-line"><b>${escapeHTML(play.title)}</b> ${escapeHTML(play.detail)}</div>`;
+  if (play) html += `<div class="kc-line"><b>${escapeHTML(play.title)}</b> ${text49(play.detail)}</div>`;
   if (best) {
     const {b,p,id} = best;
     const stats = [b[1] && `${b[3]}安打 ${b[6]}本塁打 ${b[11]}打点`,
       p[0] && `${Math.floor(p[2]/3)}.${p[2]%3}回 ${p[7]}奪三振 ${p[8]}失点`].filter(Boolean);
-    html += `<div class="kc-line"><b>${won ? 'MVP' : '注目選手'}</b> ${escapeHTML(g.names[id])}　${stats.join(' ／ ')}</div>`;
+    html += `<div class="kc-line"><b>${won ? 'MVP' : '注目選手'}</b> ${gameName49(g,id)}　${stats.join(' ／ ')}</div>`;
   }
   return html;
 }

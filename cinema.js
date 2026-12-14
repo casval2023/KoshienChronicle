@@ -1,5 +1,6 @@
-import {esc} from './chronicle-ui.js?v=046';
-import {gameHighlight,rankEvents,skillLabels} from './chronicle-events.js?v=045';
+import {player49,gameName49,text49} from './names49.js?v=049';
+import {esc} from './chronicle-ui.js?v=049';
+import {gameHighlight,rankEvents,skillLabels} from './chronicle-events.js?v=049';
 
 const frame=(photo,label,title,detail,ms=1050,style='fire',cue='hit')=>
   ({photo,label,title,detail,ms,style,cue});
@@ -81,9 +82,9 @@ export function reel(config,build,done) {
       film.innerHTML=`<div class="shot ${f.style}" data-photo="${f.photo}" style="--duration:${f.ms}ms">
         <img alt="" src="scenes/${f.photo}.webp">
         <div class="rays"></div><div class="embers">${sparks}</div>
-        <div class="caption"><span>${esc(f.label)}</span>
-        <strong class="${f.title.length>6?'long':''}">${esc(f.title)}</strong>
-        <div>${esc(f.detail)}</div></div>${f.board??''}
+        <div class="caption"><span>${text49(f.label)}</span>
+        <strong class="${f.title.length>6?'long':''}">${text49(f.title)}</strong>
+        <div>${text49(f.detail)}</div></div>${f.board??''}
         <div class="timebar"></div></div>`;
       sound.play(f.cue);
       timer=setTimeout(()=>{try{next();}catch(e){console.warn(e);finish();}},f.ms);

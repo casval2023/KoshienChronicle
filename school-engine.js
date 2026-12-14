@@ -1,5 +1,5 @@
-import {eventConfig,eventRoll,awakenPlayer,talentPlayer,rememberEvents} from './chronicle-events.js?v=045';
-import {schools,alumni,surname} from './schools.js?v=030';import {AB} from './roster.js?v=030';import {skills45,effective45,rng,hash,clamp,simulateGame,liveGame,verifyGame,selectLineup,empty} from './engine.js?v=046';
+import {eventConfig,eventRoll,awakenPlayer,talentPlayer,rememberEvents} from './chronicle-events.js?v=049';
+import {schools,alumni,surname} from './schools.js?v=030';import {AB} from './roster.js?v=030';import {skills45,effective45,rng,hash,clamp,simulateGame,liveGame,verifyGame,selectLineup,empty} from './engine.js?v=049';
 const positions=['CF','2B','SS','3B','1B','C','LF','RF','C','SS','CF','1B','P','P','P','P','P','P'];
 const given='翔 悠斗 陸 大輝 蓮 翼 智也 颯太 海斗 遼 拓真 健太 悠真 蒼 太一'.split(' ');
 const school=id=>schools.find(x=>x.id===id)??generatedSchool(id);export const getSchool=school;
@@ -655,14 +655,14 @@ function matchGrowth(s,g){
   if(score>best){best=score;mvp=a;}
   const gain=(k,n)=>{
    const x=growthOptions(a).find(x=>x.key===k);if(!x||!n)return;
-   const v=x.now[k];x.now[k]=Math.min(x.cap,v+n);changes.push({name:a.name,k,n:x.now[k]-v});
+   const v=x.now[k];x.now[k]=Math.min(x.cap,v+n);changes.push({id:a.id,name:a.name,k,n:x.now[k]-v});
   };
   gain('contact',Math.min(2,b[3]));gain('power',Math.min(2,b[6]));gain('control',Math.min(2,Math.ceil(p[7]/3)));gain('stamina',p[11]);
   if(g.teams[g.winner]===s.selected)gain('eye',1);
  }
  if(mvp&&best>0){const x=growthOptions(mvp)[0];if(x)improve(s,mvp,x,'mvp','自校の殊勲選手',1,events);}
  gameLearn45(s,g,events);burst(s,played,.01,g.id,events);rememberEvents(s,events);
- return {changes,events,mvp:best>0?mvp?.name:null};
+ return {changes,events,mvpId:mvp?.id,mvp:best>0?mvp?.name:null};
 }
 
 export function afterLoss(s){
@@ -1198,7 +1198,7 @@ export function scouts48(s){
  return a;
 }
 export function range48(c,k){
- const v=c.draws.map(d=>k==='talent'?d.talentIndex:(d.pitch?.[k]??d.ratings[k]));
+ const v=c.draws.map(d=>k==='talent'?d.talentIndex:(d.raw49?.[k]??d.pitch?.[k]??d.ratings[k]));
  let lo=Math.min(...v),hi=Math.max(...v);
  if(k==='talent'){
   const labels=['D','C','B','A','S'];
@@ -1221,13 +1221,13 @@ export function reveal48(s,again=false){
   if(a.again||(s.retries.week??0)>=2)throw Error('再抽選できません');
   s.retries.week=(s.retries.week??0)+1;a.again=true;
  }
- a.open=true;
+ breakthrough49(s,a.pool[a.pick],again?1:0);a.open=true;
 }
 function scoutClass48(s){
  const a=scouts48(s);
  if(a.pick>=0&&!a.final)throw Error('推薦結果を確定してください');
  const other=shuffle(schools.filter(t=>t.id!==a.team).map(t=>t.id),rng(hash(s.seed+'/schools48/'+s.year)));
- return a.pool.map((c,j)=>({c,from:a.team,team:j===a.pick?a.team:other.pop(),d:c.draws[j===a.pick?a.choice:0]}));
+ return a.pool.map((c,j)=>({c,from:a.team,team:j===a.pick?a.team:other.pop(),d:j===a.pick?c.draws[a.choice]:breakthrough49(s,c,0)}));
 }
 function admit48(s,entries,events){
  const roster=Object.values(s.players);
@@ -1236,7 +1236,7 @@ function admit48(s,entries,events){
   const score=p=>Number(!!p.pitch!==(c.pos==='P'))*100+Number(!p.positions[c.pos])*3+Number(!!p.talentEvent)*10;
   const slot=roster.filter(p=>p.team===team&&p.grade===1&&!p.rebornFrom&&!p.star&&!p.hidden).sort((x,y)=>score(x)-score(y))[0];
   if(!slot)throw Error('推薦入学枠がありません');
-  const {talentIndex,...data}=d;
+  const {talentIndex,raw49,...data}=d;
   const p=makePlayer(school(team),s.year,positions.indexOf(c.pos),1,s.seed);
   Object.assign(p,data,{id:slot.id,number:slot.number,name:c.name,scoutedBy:from,trajectory:d.ratings.power>=75?3:2});
   // Keep the team's planned pitching depth even in a class with two reserved pitchers.
@@ -1247,4 +1247,29 @@ function admit48(s,entries,events){
   for(let i=events.length-1;i>=0;i--)if(events[i].id===slot.id)events.splice(i,1);
  }
  delete s.scouts48;
+}
+
+// Resolve only when a card is revealed. Keep the two original estimates independent of bonuses.
+export function breakthrough49(s,c,index){
+ const d=c.draws[index];
+ if(d.beyond49)return d;
+ const tier=rarity48.indexOf(d.scoutRank);
+ const r=rng(hash([s.seed,s.year,s.scouts48.team,c.name,c.pos,'beyond49',index].join('/')));
+ d.beyond49=[];
+ if(r()>=[.02,.05,.15,.30,1][tier])return d;
+ const keys=d.pitch?['velocity','control','stamina','break']:AB;
+ const count=tier===4?1+Math.floor(r()*3):tier===3?1+Math.floor(r()*2):1;
+ const values=d.pitch||d.ratings,caps=d.pitchPotential||d.potential;
+ for(const k of shuffle(keys,r)){
+  const initial=Math.min(ceiling(k),Math.max(...c.draws.map(x=>x.raw49?.[k]??(x.pitch||x.ratings)[k]))+(k==='velocity'?6:k==='break'?3:12));
+  const limit=k==='velocity'?152:k==='break'?21:110;
+  if(initial>=limit||initial>=ceiling(k))continue;
+  const after=Math.min(limit,initial+1+Math.floor(r()*(k==='velocity'?3:k==='break'?2:4+tier)));
+  d.raw49??={};d.raw49[k]=values[k];
+  d.beyond49.push({key:k,initial,after,estimate:range48(c,k)});
+  values[k]=after;
+  caps[k]=Math.min(ceiling(k),Math.max(caps[k],after+(k==='break'?2:8)));
+  if(d.beyond49.length===count)break;
+ }
+ return d;
 }
