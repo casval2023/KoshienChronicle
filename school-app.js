@@ -3,7 +3,7 @@ import {reel,practiceReel,gameReel,opening} from './cinema.js?v=046';
 import {banner,trainingBanner,matchBanner,isFinal,preview} from './highlights.js?v=045';
 import {eventConfig,eventSettingsHTML,bindEventSettings,eventCards,rankEvents,gameCelebration,playEffect} from './chronicle-events.js?v=045';
 import {mountLive,boxScore,lineupSummary} from './chronicle-ui.js?v=046';
-import {schools} from './schools.js?v=030';import {rivalInfo,coachInfo,form,specialty,operate,traitHints,campCourses,campAvailable,runCamp,freshmanProfile,storyRates,createSchoolState,train,trainPeriod,trainingPlan,setTrainingPlan,trainingAptitude,startTournament,nextRound,nextYear,ownRoster,getSchool,renameOwnPlayer,migrateHiddenNames,migrateNewSchools,trainingSnapshot,migrateCalendar,dateLabel,trainingEnd,advanceAfterSummer,beginLive,finishLive,saveLineup,growthPhaseConfig,playerScore} from './school-engine.js?v=046';import {AB,POS_JP} from './roster.js?v=030';import {selectLineup,metrics,CODES} from './engine.js?v=046';
+import {schools} from './schools.js?v=030';import {rivalInfo,coachInfo,form,specialty,operate,traitHints,campCourses,campAvailable,runCamp,freshmanProfile,storyRates,createSchoolState,train,trainPeriod,trainingPlan,setTrainingPlan,trainingAptitude,startTournament,nextRound,nextYear,ownRoster,getSchool,renameOwnPlayer,migrateHiddenNames,migrateNewSchools,trainingSnapshot,migrateCalendar,dateLabel,trainingEnd,advanceAfterSummer,beginLive,finishLive,saveLineup,growthPhaseConfig,playerScore} from './school-engine.js?v=047';import {AB,POS_JP} from './roster.js?v=030';import {selectLineup,metrics,CODES} from './engine.js?v=046';
 const KEY='koshien-chronicle-v1:'+location.pathname.replace(/index\.html$/,'');let s=null,tab='home',editId=null,potentialKey='contact';const app=document.querySelector('#app'),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const options=(arr,val)=>arr.map(([v,n])=>`<option value="${esc(v)}" ${v===val?'selected':''}>${esc(n)}</option>`).join('');const save=()=>localStorage.setItem(KEY,JSON.stringify({...s,teams:undefined}));const restore=x=>{if(x?.version!==1||!getSchool(x.selected)||!x.players||!Array.isArray(x.history)||!['training','local','national','done','summerDone','autumnLocal','regional','spring'].includes(x.phase))throw Error('保存形式が違います');const restored={...x,teams:schools};migrateHiddenNames(restored);migrateCalendar(restored);migrateNewSchools(restored);if(!restored.managers)spring32(restored,"restore");const cfg=restored.lineups?.[restored.selected];
  if(cfg?.order&&!cfg.pins45&&!restored.worldInput)lockTwoWay45(restored);
  return initCareer(restored);};try{let x=localStorage.getItem(KEY);if(x){s=restore(JSON.parse(x));if(JSON.stringify({...s,teams:undefined})!==x)save();}}catch(e){app.textContent='保存データ読み込み失敗：'+e.message;throw e;}
@@ -247,7 +247,7 @@ function showSamples(config) {
   menu.prepend(sample);
 }
 
-import {lockTwoWay45,manager,spring32,startConversions,cancelConversion,syncConversion,job} from './school-engine.js?v=046';
+import {lockTwoWay45,manager,spring32,startConversions,cancelConversion,syncConversion,job} from './school-engine.js?v=047';
 var checkpoint;
 function remember(kind){
  checkpoint={kind,before:structuredClone(s)};
@@ -344,7 +344,7 @@ function growth32(a=s.last?.growth){
  const gains=a.changes.filter(x=>x.n>0).map(x=>esc(x.name)+' '+skillNames[x.k]+'＋'+x.n);
  return (a.mvp?'<p class="star46">★ 自校の活躍選手　'+esc(a.mvp)+'</p>':'')+eventCards(a.events,s,true)+'<details open><summary>試合での成長</summary>'+(gains.join(' ／ ')||'通常の能力上昇なし')+'</details>';
 }
-import {afterLoss,meetMirai,recoveryPractice} from './school-engine.js?v=046';
+import {afterLoss,meetMirai,recoveryPractice} from './school-engine.js?v=047';
 function trainAgain(focus,mode='manual',weeks=1){
  const old=s,prior=checkpoint;
  let r;
@@ -379,19 +379,20 @@ function miraiDialog(){
  const players=ownRoster(s).filter(p=>p.active&&!(p.grade===3&&s.season==='summer'&&s.log.some(g=>g.own&&g.winnerId!==s.selected)));
  const d=popup('Dr.ミライ、現る！',banner({photo:'bench',label:'特別イベント',title:'才能の、その先へ。',detail:'「監督、ひとりだけ試してみませんか？」',tone:'prism'})+
  `<p>今年のチャンスは一度だけ。見送っても能力は下がりません。</p>
- <p><b>成功 40％</b>　現在能力と上限＋20（変化量＋5、上限あり）<br><b>失敗 60％</b>　現在能力−5（変化量−1、下限あり）</p>
- <label>対象選手<select id="operationPick">${options(players.map(p=>[p.id,p.name+'・'+p.grade+'年']),'')}</select></label>
+ <p><b>成功 40％</b>　現在能力と上限＋20（球速＋5km/h、変化量＋2。上限あり）<br><b>失敗 60％</b>　現在能力−5（変化量−1、下限あり）</p>
+ <label>対象選手<select id="operationPick">${options(players.map(p=>[p.id,p.name+'・'+p.grade+'年 ／ 総合'+playerScore(effective45(p))]),'')}</select></label>
  <div class="bar"><button id="operate" class="primary">手術を受ける</button><button id="decline33">見送る</button></div><p class="note">×で保留。年度内にホームから再度開けます。</p>`);
  preview42(d.querySelector('#operationPick'));
  d.querySelector('#decline33').onclick=()=>{if(confirm('今年の手術を見送りますか？')){act(()=>s.mirai.open=false);d.close()}};
  d.querySelector('#operate').onclick=()=>{
   const id=d.querySelector('#operationPick').value;
   if(!id||!confirm(s.players[id].name+'に手術を実施しますか？'))return;
-  const old=s;let result;
+  const old=s,scoreBefore=playerScore(effective45(s.players[id]));let result;
   try{s=structuredClone(old);result=operate(s,id);save()}catch(e){s=old;alert(e.message);return}
   checkpoint=null;d.close();render();
   const title=result.success?'限界突破！':'手術失敗';
   popup(title,(eventConfig(s).effect==='full'?banner({photo:result.success?'flag':'sunset',label:'Dr.ミライ',title,detail:s.players[id].name,tone:result.success?'prism':'quiet'}):'')+
+   '<p><b>'+esc(s.players[id].name)+'　総合 '+scoreBefore+' → '+playerScore(effective45(s.players[id]))+'</b>（特殊能力込み）</p>'+
    result.events.map(e=>`<div class="game">${skillNames[e.key]}　${e.before} → ${e.after}</div>`).join(''));
  };
 }
@@ -399,7 +400,7 @@ function recoveryPanel(){
  return `<section class="rebuild"><h2>敗退後の練習</h2><small>${s.season==='summer'?'1・2年生':'現役部員'}で練習し、他校の試合を1ラウンド進めます。</small>
  <div class="practice-grid compact-grid">${Object.entries(focusNames).map(([id,name])=>`<button data-train="${id}">${name}</button>`).join('')}</div>
  <button id="round">練習せず進める</button>${campAvailable(s)?'<details><summary>練習の代わりに合宿する</summary>'+campPanel()+'</details>':''}</section>`;
-}import {regionOf,prestige,friendly,recordSplit} from './school-engine.js?v=046';
+}import {regionOf,prestige,friendly,recordSplit} from './school-engine.js?v=047';
 function statValue(p,key,st){
  const m=metrics(st);
  return ({score:p.score??playerScore(p),hr:st?.b[6]??0,avg:m.avg,hit:st?.b[3]??0,rbi:st?.b[11]??0,win:st?.p[11]??0,k:st?.p[7]??0,ra:m.ra9})[key]??p.ratings?.[key]??p.pitch?.[key]??null;
@@ -475,6 +476,7 @@ function preview42(sel){
   const badges=positions.filter(k=>fits42(p,k)).map(posBadge).join(' ');
   const group=(keys,values)=>'<div style="--cols:'+keys.length+'">'+keys.map(k=>'<span>'+skillNames[k]+'</span>').join('')+values+'</div>';
   box.innerHTML='<b>'+esc(p.name)+'　'+p.grade+'年</b>　'+(badges||'適性なし')+
+   (sel.id==='operationPick'?'<p style="margin:4px 0"><b>総合 '+playerScore(p)+'</b>　基礎 '+playerScore(s.players[p.id])+' ／ 総合は特殊能力込み</p>':'')+
    group(AB,AB.map(k=>chip42(p.ratings[k])).join(''))+
    (p.pitch?group(['velocity','control','stamina','break'],pitching42(p.pitch)):'')+skillTags45(p);
  }
@@ -505,7 +507,7 @@ function scheduleFriendly(){
 function admissionPick(v){
  return `<label>自校への特別入学<select id="admit34">${options([['boost','優遇あり（毎春 約33％）'],['normal','優遇なし（10％）'],['off','自校への自動転生なし']],v)}</select></label>`;
 }
-import {worldStatus,playWorld} from './school-engine.js?v=046';
+import {worldStatus,playWorld} from './school-engine.js?v=047';
 function worldPanel(){
  const w=worldStatus(s);
  if(!w)return '';
@@ -625,7 +627,7 @@ function bindBoard(f,ps){
  f.querySelector('#mode35').onclick=e=>{mode=mode==='skill'?'stats':'skill';e.target.textContent=mode==='skill'?'成績を見る':'能力を見る';refresh()};
  f.addEventListener('change',e=>{guard='';reserve46='';repin=e.target.matches('[data-rotation],[data-middle],#closer');refresh()});refresh();
 }
-import {initCareer,offers,worldLive,worldSetup,matchView,upcoming,analysis40,summerSize} from './school-engine.js?v=046';
+import {initCareer,offers,worldLive,worldSetup,matchView,upcoming,analysis40,summerSize} from './school-engine.js?v=047';
 const pastKey=KEY+':hall40';
 const areaNames=['北海道','東北','関東','東京','北信越','東海','近畿','中国','四国','九州'];
 function area40(id){
@@ -711,8 +713,7 @@ function report40(){
  if(!m)return '';
  const id=m.away===s.selected?m.home:m.away,t=view.teams.find(t=>t.id===id),a=analysis40(view,id),p=a.best;
  const former=s.posts.some(x=>x.id===id);
- const help=view.callups?.[id]?.length;
- const intro=help?'補強選手'+help+'人が合流！ ':m.stage.includes('壮行')?'大学代表の速球に振り遅れないで！ ':m.stage.includes('世界大会')?(t.name==='アメリカ'?'決勝です。最強の相手に挑みましょう！ ':a.pitch>a.hit?'投手力が高い相手。好球を待ちましょう。 ':'強打に注意。先頭打者を抑えましょう！ '):'';
+ const intro=m.stage.includes('壮行')?'大学代表の速球に振り遅れないで！ ':m.stage.includes('世界大会')?(t.name==='アメリカ'?'決勝です。最強の相手に挑みましょう！ ':a.pitch>a.hit?'投手力が高い相手。好球を待ちましょう。 ':'強打に注意。先頭打者を抑えましょう！ '):'';
  return intro+(former?'前任校との対戦です！ ':'')+(s.rival?.other===p.id?'ライバルに注意！ ':'')+t.name+(t.fictional?'（架空）':'')+'　総合'+rank(a.power)+a.power+' ／ 打'+rank(a.hit)+' 投'+rank(a.pitch)+' 守'+rank(a.field)+' 走'+rank(a.speed)+'　注目は'+p.name+'（'+(p.pitch?p.pitch.velocity+'km/h':'ミート'+p.ratings.contact+'・パワー'+p.ratings.power)+'）です。';
 }
 function gaps40(){
@@ -918,7 +919,7 @@ function team46(ps){
  if(!ps?.length)return '<small>対象選手なし</small>';
  const labels=['年','守','選手','ミ','パ','走','肩','守','捕','眼'];
  return '<div class="board45"><div class="row45 head45">'+labels.map(x=>'<span>'+x+'</span>').join('')+'</div>'+
- ps.map(p=>'<div class="row45"><span>'+p.grade+'</span>'+posBadge(p.pitch?'P':Object.keys(p.positions)[0])+'<b>'+(p.callup?'補 ':'')+esc(p.name)+'</b>'+AB.map(k=>chip42(p.ratings[k])).join('')+'</div>'+
+ ps.map(p=>'<div class="row45"><span>'+p.grade+'</span>'+posBadge(p.pitch?'P':Object.keys(p.positions)[0])+'<b>'+esc(p.name)+'</b>'+AB.map(k=>chip42(p.ratings[k])).join('')+'</div>'+
  (p.skills45?.length||Object.keys(p.positions).length>1||p.pitch&&Object.keys(p.positions).length?'<div class="sub45">'+positions.filter(k=>fits42(p,k)).map(posBadge).join(' ')+skillTags45(p)+'</div>':'')).join('')+
  '</div><h3>投手能力</h3>'+pitcherTable(ps);
 }
