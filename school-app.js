@@ -1,6 +1,6 @@
 import {player49,text49,bindNames49,install49} from './names49.js?v=049';
 import {skills45,effective45,pinOrder45} from './engine.js?v=050';
-import {reel,practiceReel,gameReel,opening} from './cinema.js?v=050';
+import {reel,practiceReel,gameReel,opening} from './cinema.js?v=0501';
 import {banner,trainingBanner,matchBanner,isFinal,preview} from './highlights.js?v=050';
 import {eventConfig,eventSettingsHTML,bindEventSettings,eventCards,rankEvents,gameCelebration,playEffect} from './chronicle-events.js?v=050';
 import {mountLive,boxScore,lineupSummary} from './chronicle-ui.js?v=050';
@@ -91,7 +91,7 @@ app.querySelectorAll('[data-camp]').forEach(button=>button.onclick=()=>{
     save();
   }catch(e){s=previous;document.querySelector('#err').textContent=e.message;return;}
   render();
-  campResult();
+  campResult();dayWindow501(s.lastCamp.events,"合宿の成果へ");
 });
 on('storySave',()=>{
   const [limit,turn,trait]=['limitRate','turnRate','traitRate'].map(id=>document.getElementById(id).valueAsNumber);
@@ -225,9 +225,10 @@ function clubRoom() {
 
 
 function practiceShow(r) {
-  reel(eventConfig(s),()=>practiceReel(r,focusLabel(r.focus)),()=>{
+  reel(eventConfig(s),()=>practiceReel(r,focusLabel(r.focus)),skipped=>{
     showInfo('result');
     practiceSound(r);
+    if(!skipped&&r.mode==='manual')dayWindow501(r.events,'練習結果へ');
     if(meetMirai(s)&&r.events?.some(e=>e.kind==='mirai')){
       const d=document.querySelector('#uiDialog'),b=document.createElement('button');
       b.id='meet33';b.textContent='Dr.ミライ出現！ 手術の話を聞く';b.onclick=miraiDialog;
@@ -237,7 +238,11 @@ function practiceShow(r) {
 }
 function matchShow(fast) {
   const clips=milestone40();
-  reel(eventConfig(s),()=>gameReel(s.lastBox,s,fast),()=>clips.length?reel(eventConfig(s),()=>clips,showSchoolResult):showSchoolResult());
+  const result=skip=>{
+    showSchoolResult();
+    if(!skip)dayWindow501(s.last?.growth?.events,'試合結果へ');
+  };
+  reel(eventConfig(s),()=>gameReel(s.lastBox,s,fast),skipped=>clips.length?reel(eventConfig(s),()=>clips,skip=>result(skipped||skip)):result(skipped));
 }
 function showSamples(config) {
   preview(popup,config);
@@ -1051,20 +1056,56 @@ function board48(index,flash=false){
  sheet.src='./scenes/scout48.png';
  if(flash&&mode!=='off')playEffect(eventConfig(s),c.draws[shown].scoutRank==='UR'?'champion':'great');
  const set=(id,fn)=>{const b=d.querySelector('#'+id);if(b)b.onclick=fn};
- function change(fn,next=j,show=false){
+ function change(fn,next=j,show=false,research=false){
+  const lastDay=s.days50?.at(-1);
   const before=structuredClone(s);
-  try{fn();save();checkpoint=null;render();board48(next,show)}
+  try{fn();save();checkpoint=null;render();board48(next,show);if(research&&s.days50?.at(-1)!==lastDay)dayWindow501([s.days50.at(-1)],'調査結果へ')}
   catch(e){s=before;board48();alert(e.message)}
  }
  d.querySelectorAll('[data-pool]').forEach(b=>b.onclick=()=>board48(+b.dataset.pool));
  const active=d.querySelector('[aria-pressed=true]');
  if(active)active.parentNode.scrollTop=active.offsetTop-55;
  set('pick48',()=>change(()=>a.pick=a.pick===j?-1:j));
- set('check48',()=>{if(confirm('練習1週を使い、'+c.name+'を調査しますか？'))change(()=>research48(s,j))});
+ set('check48',()=>{if(confirm('練習1週を使い、'+c.name+'を調査しますか？'))change(()=>research48(s,j),j,false,true)});
  set('draw48',()=>{if(confirm(a.pool[a.pick].name+'に推薦を確定しますか？'))change(()=>reveal48(s),a.pick,true)});
  set('again48',()=>{if(confirm('やり直し権を1回使いますか？ 初回の結果も選べます。'))change(()=>reveal48(s,true),a.pick,true)});
  d.querySelectorAll('[data-admit]').forEach(b=>b.onclick=()=>{if(!a.again||confirm('この結果で確定しますか？'))change(()=>{a.choice=+b.dataset.admit;a.final=true},a.pick,true)});
  set('skip48',()=>{if(confirm('全候補が他校に進学します。推薦を見送りますか？'))march40()});
  set('replay481',()=>board48(a.pick,true));
  set('go48',march40);
+}
+
+// An independent dialog keeps the result, undo and repeat buttons intact underneath.
+function dayWindow501(events,back){
+ const event=events?.find(e=>e.kind==='day50');
+ const config=eventConfig(s);
+ if(!event||config.effect==='off'||document.getElementById('day501'))return;
+ const themes={
+  '監督の個人指導':['bench','監督室'],
+  'プロスカウト来校':['stadium','注目の逸材'],
+  'マネージャーと自主練':['tee','放課後のグラウンド'],
+  '仲間と居残り練習':['run','最後の一本'],
+  'ライバルからの刺激':['pitch','好敵手'],
+  'OBとの出会い':['sunset','先輩からの贈り物'],
+  'ミライとの遭遇':['bench','運命の分かれ道'],
+  '中学生の視察':['bat','未来の仲間'],
+  '対戦校との交流':['circle','試合のあとで']
+ };
+ const [photo,label]=themes[event.title]??['sunset','日々の出来事'];
+ const rare=event.story.includes('特殊能力')||event.title==='ミライとの遭遇';
+ const parts=event.story.split('。').filter(Boolean),gain=parts.length>1?parts.pop():'';
+ const dialog=document.createElement('dialog');
+ dialog.id='day501';
+ dialog.setAttribute('aria-label','日々の出来事');
+ const extra=event.title==='マネージャーと自主練'?portrait(s.art??2,48):'';
+ dialog.innerHTML='<div class="dialog-head"><h2>日々の出来事</h2><button type="button" aria-label="閉じる">×</button></div><div class="dialog-body">'+
+  banner({photo,label,title:event.title,detail:event.date,tone:rare?'prism':'gold'})+
+  '<div class="person501">'+extra+player49(s.players[event.id],event.name)+'</div>'+
+  '<p>'+esc(parts.join('。'))+'。</p>'+(gain?'<div class="gain501">'+esc(gain)+'</div>':'')+
+  '<button type="button" class="primary">'+esc(back)+' ›</button></div>';
+ dialog.querySelectorAll('button').forEach(b=>b.onclick=()=>dialog.close());
+ dialog.onclose=()=>dialog.remove();
+ document.body.append(dialog);
+ try{dialog.showModal()}catch{dialog.remove();return}
+ playEffect(config,rare?'champion':'great');
 }

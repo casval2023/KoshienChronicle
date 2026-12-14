@@ -49,13 +49,13 @@ function soundtrack(config) {
 export function reel(config,build,done) {
   if(config.effect!=='full')return done();
   let timer,guard,sound,dialog,closed=false;
-  function finish(){
+  function finish(skipped=false){
     if(closed)return;
     closed=true;
     clearTimeout(timer);clearTimeout(guard);
     sound?.close();
     dialog?.remove();
-    done();
+    done(skipped===true);
   }
   try{
     const frames=build();
@@ -65,8 +65,8 @@ export function reel(config,build,done) {
     dialog.setAttribute('aria-label','ハイライト演出');
     dialog.innerHTML='<div class="film"></div><button type="button">タップでスキップ　≫</button>';
     const film=dialog.firstElementChild;
-    dialog.onclick=finish;
-    dialog.oncancel=e=>{e.preventDefault();finish();};
+    dialog.onclick=()=>finish(true);
+    dialog.oncancel=e=>{e.preventDefault();finish(true);};
     dialog.onclose=finish;
     document.body.append(dialog);
     dialog.showModal();

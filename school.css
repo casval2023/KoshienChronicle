@@ -255,3 +255,15 @@ body .name48{display:inline-block;line-height:1.35;font-size:inherit;white-space
 .ce-card.ce-day50,.lesson50{border:1px solid #d7af51;background:linear-gradient(115deg,#103946,#162e49);color:#ffefbd;padding:10px;border-radius:8px;margin:6px 0;line-height:1.55}
 .ce-card.ce-day50 small,.ce-card.ce-day50 span{color:#fff1c3}
 .lesson50{font-size:14px;font-weight:bold}
+#day501{width:min(91vw,440px);background:linear-gradient(155deg,#163648,#071829);border:1px solid #f4ca65;box-shadow:0 0 27px #fac44040,0 14px 44px #000b}
+#day501::backdrop{background:#031021bb;backdrop-filter:blur(3px)}
+#day501 .dialog-head{background:transparent;border:0;color:#ffe4a1}
+#day501 .dialog-body{text-align:center;padding:0 12px 14px}
+#day501 .kc-scene{margin:0}
+#day501 .kc-copy strong{font-size:clamp(19px,5.6vw,28px)}
+.person501{display:flex;justify-content:center;align-items:center;gap:9px;margin:14px 0 6px;font-size:18px;font-weight:900}
+#day501 p{margin:8px auto;line-height:1.6;font-size:14px;text-wrap:pretty}
+.gain501{font-size:17px;color:#ffdc70;font-weight:900;padding:10px 3px;background:linear-gradient(90deg,transparent,#82562466,transparent);border-block:1px solid #edbe585c}
+#day501 .primary{width:100%;margin-top:14px}
+@media(prefers-reduced-motion:no-preference){#day501[open]{animation:open501 .32s ease-out}.gain501{animation:open501 .32s .2s backwards}}
+@keyframes open501{from{opacity:0;transform:translateY(10px) scale(.93)}to{opacity:1;transform:none}}
