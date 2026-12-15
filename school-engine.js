@@ -1,10 +1,48 @@
 import {eventConfig,eventRoll,awakenPlayer,talentPlayer,rememberEvents} from './chronicle-events.js?v=050';
 import {schools,alumni,surname} from './schools.js?v=030';import {AB} from './roster.js?v=030';import {skills45,effective45,rng,hash,clamp,simulateGame,liveGame,verifyGame,selectLineup,empty} from './engine.js?v=050';
 const positions=['CF','2B','SS','3B','1B','C','LF','RF','C','SS','CF','1B','P','P','P','P','P','P'];
-const given='翔 悠斗 陸 大輝 蓮 翼 智也 颯太 海斗 遼 拓真 健太 悠真 蒼 太一'.split(' ');
+// Independent name stream keeps name retries out of ability and scouting rolls.
+const families51=[...new Set((Object.values(surname).join(' ')+' '+`
+青木 赤井 赤木 浅井 浅野 足立 荒井 有田 安藤 飯田 池田 石井 石川 石田 石橋 石原 泉 井上 今井 今村 岩井 岩崎 岩田 岩本 上田 上野 内田 梅田 浦野 江口 遠藤 大石 大久保 大島 大谷 大塚 大西 大野 大橋 大森 大山 岡 岡崎 岡田 岡本 小川 小倉 小野 小原 小山
+片岡 加藤 金子 鎌田 上村 神谷 川上 川口 川崎 川島 川田 河合 菊池 北川 北村 木下 木村 工藤 久保 久保田 熊谷 黒川 黒田 小池 小島 小松 近藤 後藤 五十嵐
+坂井 坂口 坂本 桜井 笹川 澤田 柴田 島田 清水 白石 杉浦 杉本 菅原 鈴木 関 関口 瀬戸 園田
+高木 高田 高野 竹内 竹田 田口 田島 田辺 谷口 谷本 千葉 塚本 辻 土屋 手塚 寺田 戸田 富田 豊田 鳥居
+中井 中川 中島 中田 中野 中山 長尾 長田 長谷川 西 西川 西田 西野 西山 野口 野田 野村
+橋本 長谷部 服部 林 原 原田 東 平井 平田 平野 広瀬 福井 福島 福田 藤井 藤田 藤本 藤原 古川 星野 細川 堀 本田
+前田 牧野 正木 松井 松岡 松尾 松田 松永 松村 松本 丸山 三浦 三木 水野 宮崎 宮下 宮田 宮本 村上 村田 森 森田 森本 森山
+安田 矢野 山内 山岸 山口 山崎 山下 山田 山中 山本 横山 吉川 吉田 吉野 吉村 和田 渡部 秋山 朝倉 天野 有馬 五十川 伊東 犬飼 宇野 海野 及川 大城 大竹 大原 岡部 尾崎 香川 梶原 片山 勝又 桂 川村 北原 桐山 倉田 桑原 小泉 小林 小森 斉藤 酒井 佐久間 篠原 新谷 須藤 瀬川 田代 寺本 永井 中原 成田 丹羽 西岡 畑中 馬場 浜田 早川 平山 藤森 堀内 増田 三宅 村松 八木 矢島 湯浅 吉岡 若林
+`).trim().split(/\s+/))];
+const given=[...new Set(`
+翔 悠斗 陸 大輝 蓮 翼 智也 颯太 海斗 遼 拓真 健太 悠真 蒼 太一
+陽翔 湊 律 樹 碧 大和 晴翔 朝陽 悠人 陽向 颯 大翔 結翔 悠翔 蒼空 奏太 湊斗 悠生 悠太 悠介 悠希 海翔 瑛太 大晴 一翔 亮太 優斗 颯真 翔太 晴人 蒼真 直樹 一真 瑛人 陸斗 壮真 拓海 陽太 優真 遥斗 琉生 太陽 伊織 晃太 佑真 奏汰 翔平 健斗 将太 健人 直人 隼人 匠 歩夢 直輝 航平 颯介 智樹 海人 泰成 大地 玲央 優樹 将吾 陽輝 虎太郎 陽介 一輝 仁 快斗 翔吾 拓也 諒 悠馬 涼太 大智 凛太郎 佑介 大河 陽大 雅人 亮介 直哉 侑也 諒太 大誠 健吾 歩 健太郎 悠 大樹 光希 颯斗 琉斗 圭太 康太 晴 飛鳥 昴 快 晃 駿 隼 駿介 颯人 壮太 諒介 晴斗 晴也 大志 遥人 煌 久遠 慶太 航 奏 多聞 慎之介 圭吾 侑斗 瑛斗 蒼太 琉翔 旭 朔 朔太郎 直斗 圭介 拓馬 遼太郎 光太 大貴 奏人 一成 聡太 壮一郎 一樹 壮介 遼平 達也 悠貴 勇人 祐樹 誠也 涼 昂平 晃大 颯馬 一颯 貫太 龍之介 瞬 駿太 涼介 達哉 湧斗 元気 優成 颯一郎 景太 豪 志音 奏斗 修平 凌 亮 晴樹 泰雅 佑磨 直希 陽向 翔真 翔大 尚輝 将大 拓哉 圭 俊輔 颯也 智紀 悠仁 悠成 勇太 晃生 奏介 智大 祐太 海里 瑛士 優輝 悠平 龍太郎 一平 海晴
+`.trim().split(/\s+/))];
+const key51=name=>name.replace(/\s/g,'');
+function names51(team,roster=[],avoid=new Set()){
+ const local=surname[team.pref]?.split(' ')??[];
+ const lasts=new Set(),firsts=new Set();
+ const add=p=>{
+  const parts=p.name.trim().split(/\s+/);
+  lasts.add(parts[0]);if(parts[1])firsts.add(parts[1]);
+  avoid.add(key51(p.name));
+ };
+ roster.forEach(add);
+ return (p,seed)=>{
+  const r=rng(hash(seed+'/names51/'+p.id)),pick=a=>a[Math.floor(r()*a.length)];
+  for(let i=0;i<96;i++){
+   const last=pick(local.length&&r()<.35?local:families51),first=pick(given);
+   if(i<48&&(lasts.has(last)||firsts.has(first)))continue;
+   if(avoid.has(last+first))continue;
+   p.name=last+' '+first;add(p);return;
+  }
+  for(const last of families51)for(const first of given)if(!avoid.has(last+first)){
+   p.name=last+' '+first;add(p);return;
+  }
+  throw Error('選手名の候補が不足しています');
+ };
+}
 const school=id=>schools.find(x=>x.id===id)??generatedSchool(id);export const getSchool=school;
 function makePlayer(t,year,i,grade,seed,useAlumni=false){const r=rng(hash(`${seed}/${t.id}/${year}/${i}`));const n=(surname[t.pref]??surname.default).split(' '),pos=i<18?positions[i]:positions[hash(seed+'/extra/'+t.id+'/'+year+'/'+i)%positions.length],v=t.power-15+(grade-1)*6;let name=n[Math.floor(r()*n.length)]+' '+given[Math.floor(r()*given.length)];let a=Object.fromEntries(AB.map(k=>[k,clamp(Math.round(v+(r()-.5)*30),15,100)]));let p=pos==='P'?{velocity:Math.round(115+t.power*.40+grade*2+r()*7),control:clamp(Math.round(v+r()*12),20,100),stamina:clamp(Math.round(v+10+r()*12),25,105),break:Math.round(3+t.power*.09+r()*4)}:null;let positionsObj=pos==='P'?{}:{[pos]:100};if(pos==='CF')Object.assign(positionsObj,{LF:85,RF:85});if(pos==='SS')positionsObj['2B']=80;if(pos==='P'){a.contact=Math.round(a.contact*.7);a.power=Math.round(a.power*.7);}return {id:`${t.id}-Y${year}-${i}`,team:t.id,name,grade,age:14+grade,number:i+1,bats:r()<.25?'L':'R',throws:'R',type:'普通',ratings:a,potential:Object.fromEntries(AB.map(k=>[k,Math.min(120,a[k]+15+Math.floor(r()*15))])),trajectory:a.power>=75?3:2,positions:positionsObj,pitch:p,pitchPotential:p?{velocity:Math.min(160,p.velocity+9),control:Math.min(115,p.control+20),stamina:Math.min(115,p.stamina+15),break:Math.min(27,p.break+5)}:null,role:pos==='P'?'SP':'RP',active:true,entry:year,development:1};}
-function initialTeam(t,seed,legends,year=1){let ps=positions.map((_,i)=>makePlayer(t,year,i,1+i%3,seed));if(legends){const used=new Set();for(const [name,pos] of alumni[t.name]??[]){let p=ps.find(p=>!used.has(p.id)&&(pos==='P'?p.pitch:p.positions[pos]));if(!p)continue;used.add(p.id);p.name=name;for(const k of AB)p.ratings[k]=Math.min(p.potential[k],p.ratings[k]+8);}}if(t.name==='京都教育大学附属'){ps[3].grade=2;ps[3].age=16;for(const [i,name,pos,a] of [[0,'横山正','CF',[78,67,85,76,80,76,73]],[1,'北尾想樹','2B',[83,60,80,70,85,82,80]]]){let p=ps[i];p.name=name;p.grade=1;p.age=15;p.hidden=true;p.positions={[pos]:100,...(pos==='CF'?{LF:85,RF:85}:{SS:85})};p.ratings=Object.fromEntries(AB.map((k,j)=>[k,a[j]]));p.potential=Object.fromEntries(AB.map((k,j)=>[k,Math.min(120,a[j]+22)]));}}for(const q of registrations(t))applySpecial(ps[q.slot],q);return ps;}
+function initialTeam(t,seed,legends,year=1,avoid=new Set()){let ps=positions.map((_,i)=>makePlayer(t,year,i,1+i%3,seed));const assign=names51(t,[],avoid);ps.forEach(p=>assign(p,seed));if(legends){const used=new Set();for(const [name,pos] of alumni[t.name]??[]){let p=ps.find(p=>!used.has(p.id)&&(pos==='P'?p.pitch:p.positions[pos]));if(!p)continue;used.add(p.id);p.name=name;for(const k of AB)p.ratings[k]=Math.min(p.potential[k],p.ratings[k]+8);}}if(t.name==='京都教育大学附属'){ps[3].grade=2;ps[3].age=16;for(const [i,name,pos,a] of [[0,'横山正','CF',[78,67,85,76,80,76,73]],[1,'北尾想樹','2B',[83,60,80,70,85,82,80]]]){let p=ps[i];p.name=name;p.grade=1;p.age=15;p.hidden=true;p.positions={[pos]:100,...(pos==='CF'?{LF:85,RF:85}:{SS:85})};p.ratings=Object.fromEntries(AB.map((k,j)=>[k,a[j]]));p.potential=Object.fromEntries(AB.map((k,j)=>[k,Math.min(120,a[j]+22)]));}}for(const q of registrations(t))applySpecial(ps[q.slot],q);return ps;}
 
 // User-provided names, fictional ratings, one initial first-year player per added school.
 export const specialPlayers={
@@ -26,7 +64,7 @@ function addedLineup(t,ps){const l={dh:'off'};for(const q of registrations(t)){i
 // results, brackets, and pending matches untouched; newly added schools enter future draws.
 export function migrateNewSchools(s){let changed=false;const existing=new Set(Object.values(s.players).map(p=>p.team));for(const t of schools){if(existing.has(t.id))continue;if(!registrations(t).length)continue;const ps=initialTeam(t,s.seed,s.legends,s.year);if(s.season!=='summer')for(const p of ps)if(p.grade===3)p.active=false;for(const p of ps)s.players[p.id]=p;s.lineups[t.id]=addedLineup(t,ps);changed=true;}s.teams=schools;return changed;}
 
-export function createSchoolState(selected,seed=123,legends=true,admission="boost"){if(!school(selected))throw Error('学校不明');const s={version:1,admission,selected,seed,year:1,week:0,calendarWeek:0,calendarVersion:2,season:'summer',phase:'training',starts:{},pending:null,queue:null,serial:0,teams:schools,players:{},lineups:{},history:[],graduates:[],stats:{},yearStatsYear:1,yearStats:{},yearStatsPartial:false,log:[],bracket:[],last:null,legends};for(const t of schools){const ps=initialTeam(t,seed,legends);for(const p of ps)s.players[p.id]=p;s.lineups[t.id]=addedLineup(t,ps);}const t=schools.find(t=>t.name==='京都教育大学附属');if(t)s.lineups[t.id]={dh:'off',CF:`${t.id}-Y1-0`,'2B':`${t.id}-Y1-1`,order:['CF','2B','SS','3B','1B','C','LF','RF','DH']};spring32(s,true);scoutPotential(s);tuneRoster47(s,true);return initCareer(s);}
+export function createSchoolState(selected,seed=123,legends=true,admission="boost"){if(!school(selected))throw Error('学校不明');const s={version:1,admission,selected,seed,year:1,week:0,calendarWeek:0,calendarVersion:2,season:'summer',phase:'training',starts:{},pending:null,queue:null,serial:0,teams:schools,players:{},lineups:{},history:[],graduates:[],stats:{},yearStatsYear:1,yearStats:{},yearStatsPartial:false,log:[],bracket:[],last:null,legends};const avoid51=new Set(Object.values(alumni).flatMap(rows=>rows.map(row=>key51(row[0]))));for(const t of schools){const ps=initialTeam(t,seed,legends,1,avoid51);for(const p of ps)s.players[p.id]=p;s.lineups[t.id]=addedLineup(t,ps);}const t=schools.find(t=>t.name==='京都教育大学附属');if(t)s.lineups[t.id]={dh:'off',CF:`${t.id}-Y1-0`,'2B':`${t.id}-Y1-1`,order:['CF','2B','SS','3B','1B','C','LF','RF','DH']};spring32(s,true);scoutPotential(s);tuneRoster47(s,true);return initCareer(s);}
 // Training metrics use fixed groups so averages can be compared across sessions.
 export const TRAIN_METRICS=[...AB.map(k=>({key:k,group:'field',unit:'pt'})),...['velocity','control','stamina','break'].map(k=>({key:k,group:'pitch',unit:k==='velocity'?'km/h':k==='break'?'段階':'pt'}))];
 export function trainingSnapshot(s){
@@ -90,9 +128,11 @@ export function beginLive(s){if(!s.pending)throw Error('試合がありません
 export function finishLive(s,g){const m=s.pending;if(!m||g.index!==m.index||g.teams[0]!==m.away||g.teams[1]!==m.home)throw Error('試合不一致');const winner=commit(s,m,g);if(!winner){m.index=s.serial++;return false;}s.queue.out[m.group].push(winner);s.pending=null;nextRound(s);return true;}
 export function advanceAfterSummer(s){if(s.worldInput)throw Error('代表戦が進行中です');if(!['summerDone','done'].includes(s.phase)||s.season!=='summer')throw Error('夏大会未終了');s.baton=null;passBaton(s);finishSummer(s);}
 export function nextYear(s,dest=s.selected){
- if(!schools.some(t=>t.id===dest))throw Error('異動先が不正です');initCareer(s);const class48=scoutClass48(s);if(s.phase!=='done'||s.season!=='winter')throw Error('春大会未終了');const cohort=Object.values(s.players).filter(p=>p.grade===3).map(p=>playerScore(p));const incoming=new Map([...new Set([...s.posts.map(p=>p.id),dest])].map(id=>[id,prestige(s,id).bonus]));s.year++;s.exhibitionYear={};const ec=eventConfig(s),events=[];s.yearStatsYear=s.year;s.yearStats={};s.yearStatsPartial=false;s.lastBox=null;for(const t of schools){
- const admit=i=>{const n=makePlayer(t,s.year,i,1,s.seed);if(incoming.has(t.id))recruitBoost(n,incoming.get(t.id),s.seed);const er=rng(hash(`${s.seed}/talent/${n.id}`));if(eventRoll(er,ec.talent)){const e=talentPlayer(n,er);if(e&&t.id===dest)events.push({...e,team:t.id,year:s.year,date:`${s.year}年目 4月 第1週`});}s.players[n.id]=n;};
- const ps=Object.values(s.players).filter(p=>p.team===t.id);for(const p of ps){if(p.grade===3){if(t.id===s.selected||s.stats[p.id])s.graduates.push({school:t.id,id:p.id,name:p.name,year:s.year-1,pro50:p.pro50,skills45:[...(p.skills45??[])],diamond:p.diamond,star:p.star,identity:p.identity,potential:{...p.potential},pitchPotential:p.pitchPotential&&{...p.pitchPotential},bats:p.bats,throws:p.throws,trajectory:p.trajectory,ratings:{...p.ratings},pitch:p.pitch?{...p.pitch}:null,positions:{...p.positions},stories:p.stories??[],twoWay:p.twoWay===true,grade:p.grade,entry:p.entry,type:p.type,talent:p.talentEvent===true,score:playerScore(p),cohortRank:1+cohort.filter(v=>v>playerScore(p)).length,cohortSize:cohort.length,friendly:s.exhibition?.[p.id],stats:s.stats[p.id]??empty()});delete s.players[p.id];const i=Number(p.id.split('-').at(-1));if(i<18)admit(i);delete s.stats[p.id];if(s.exhibition)delete s.exhibition[p.id];}else{p.grade++;p.age++;p.active=true;}}
+ if(!schools.some(t=>t.id===dest))throw Error('異動先が不正です');initCareer(s);const class48=scoutClass48(s);if(s.phase!=='done'||s.season!=='winter')throw Error('春大会未終了');const cohort=Object.values(s.players).filter(p=>p.grade===3).map(p=>playerScore(p));const incoming=new Map([...new Set([...s.posts.map(p=>p.id),dest])].map(id=>[id,prestige(s,id).bonus]));s.year++;s.exhibitionYear={};const ec=eventConfig(s),events=[];s.yearStatsYear=s.year;s.yearStats={};s.yearStatsPartial=false;s.lastBox=null;const avoid51=new Set([...Object.values(s.players),...s.graduates,...class48.map(x=>x.c)].map(p=>key51(p.name)));for(const t of schools){
+ const ps=Object.values(s.players).filter(p=>p.team===t.id);
+ const assign=names51(t,ps,avoid51);
+ const admit=i=>{const n=makePlayer(t,s.year,i,1,s.seed);assign(n,s.seed);if(incoming.has(t.id))recruitBoost(n,incoming.get(t.id),s.seed);const er=rng(hash(`${s.seed}/talent/${n.id}`));if(eventRoll(er,ec.talent)){const e=talentPlayer(n,er);if(e&&t.id===dest)events.push({...e,team:t.id,year:s.year,date:`${s.year}年目 4月 第1週`});}s.players[n.id]=n;};
+ for(const p of ps){if(p.grade===3){if(t.id===s.selected||s.stats[p.id])s.graduates.push({school:t.id,id:p.id,name:p.name,year:s.year-1,pro50:p.pro50,skills45:[...(p.skills45??[])],diamond:p.diamond,star:p.star,identity:p.identity,potential:{...p.potential},pitchPotential:p.pitchPotential&&{...p.pitchPotential},bats:p.bats,throws:p.throws,trajectory:p.trajectory,ratings:{...p.ratings},pitch:p.pitch?{...p.pitch}:null,positions:{...p.positions},stories:p.stories??[],twoWay:p.twoWay===true,grade:p.grade,entry:p.entry,type:p.type,talent:p.talentEvent===true,score:playerScore(p),cohortRank:1+cohort.filter(v=>v>playerScore(p)).length,cohortSize:cohort.length,friendly:s.exhibition?.[p.id],stats:s.stats[p.id]??empty()});delete s.players[p.id];const i=Number(p.id.split('-').at(-1));if(i<18)admit(i);delete s.stats[p.id];if(s.exhibition)delete s.exhibition[p.id];}else{p.grade++;p.age++;p.active=true;}}
  // Only the original 18 slots recur. Each cohort has two optional numbers.
  const extra=prestige(s,t.id).intake-6;
  for(let j=0;j<extra;j++)admit(18+2*(s.year%3)+j);
@@ -920,7 +960,7 @@ export function matchView(s,m){
  const ps=Object.values(s.players).filter(p=>[m.away,m.home].includes(p.team));
  for(const t of extra){
   const draft=positions.map((_,i)=>makePlayer(t,s.year,i,i%3+1,s.seed));
-  for(const p of draft)speed47(s,p);
+  const assign=names51(t);for(const p of draft){assign(p,s.seed);speed47(s,p)}
   uneven47(s,draft);ps.push(...draft);
  }
  return reinforce41(s,m,{...s,teams:[...s.teams,...extra],players:Object.fromEntries(ps.map(p=>[p.id,p])),lineups:{...s.lineups,...Object.fromEntries(extra.map(t=>[t.id,{dh:'off'}]))}});
@@ -980,7 +1020,11 @@ const firstNames41=[
  'ジェームズ ウィリアム ジャック マイケル イーサン ルーク ノア タイラー ジェイコブ ダニエル'
 ];
 function teamNames41(s,idx){
- const east=[0,1,7].includes(idx);
+ if(idx===7){
+  const assign=names51({}),seed=s.seed+'/university/'+s.year;
+  return positions.map((_,id)=>{const p={id};assign(p,seed);return p.name});
+ }
+ const east=[0,1].includes(idx);
  const names=squads[idx].split(' ').flatMap(last=>firstNames41[idx].split(' ').map(first=>east?last+' '+first:first+'・'+last));
  return shuffle(names,rng(hash(s.seed+'/names41/'+s.year+'/'+idx)));
 }
@@ -1203,7 +1247,9 @@ export function scouts48(s){
   const pos=j===0?'P':j===1?pick(['SS','3B','2B','1B']):j===2?pick(['CF','LF','RF']):pick(positions);
   const key=pos==='P'?pick(['control','stamina']):pick(AB.slice(0,6));
   const c={pos,key,base:{},speed:121+Math.floor(r()*11),spin:5+Math.floor(r()*5),season:j<a.count?'春':j===a.count?'夏':'秋'};
-  do{c.name=pick(surname.default.split(' '))+' '+pick(given)}while(a.pool.some(x=>x.name===c.name));
+  r();r(); // Preserve the two original name rolls before generating attributes.
+  const avoid=new Set([...Object.values(s.players),...(s.graduates??[])].map(p=>key51(p.name)));
+  names51(school(a.team),[...ownRoster(s),...a.pool],avoid)(c,seed);
   for(const k of [...AB,'control','stamina'])c.base[k]=k===key?52+Math.floor(r()*10):30+Math.floor(r()*22);
   c.draws=[0,1].map(x=>profile48(c,a.level,seed+'/'+x));
   a.pool.push(c);

@@ -185,8 +185,8 @@ body:not(.practice-mode) main>section h2{font-size:16px;margin:4px 0}}
 .pool48 button{display:grid;align-items:center;grid-template-columns:24% 1fr auto;text-align:left;gap:8px;background:#0b2439;border:1px solid #45627b;margin:2px 0}
 .pool48 button[aria-pressed=true]{border-color:#ffd867;background:#19415a;box-shadow:inset 3px 0 #ffd867}
 .pool48 em,.scout48 h3,.numbers48 b{color:#ffdb81;font-style:normal}
-.art48{display:block;width:100%;background-image:url(./scenes/scout48.png);background-repeat:no-repeat;border-radius:5px}
-.pool48 .art48{max-width:110px;max-height:46px}
+.art48{display:block;width:100%;aspect-ratio:var(--ratio);background-image:url(./scenes/scout48.png);background-repeat:no-repeat;border-radius:5px}
+.pool48 .art48{width:min(100%,calc(51px * (var(--ratio))));justify-self:center}
 .buttons48,.compare48,.numbers48{display:grid;gap:5px;grid-template-columns:repeat(2,minmax(0,1fr))}
 .numbers48{grid-template-columns:repeat(auto-fit,minmax(min(100%,106px),1fr));margin:6px 0}
 .numbers48 span{padding:4px;background:#041728;border-radius:4px;text-align:center;font-size:12px}
@@ -194,7 +194,7 @@ body:not(.practice-mode) main>section h2{font-size:16px;margin:4px 0}}
 .recruit48{--foil:#bac5d1;position:relative;padding:6px;text-align:center;border-radius:12px;border:2px solid var(--foil);background:radial-gradient(ellipse at top,var(--foil),#071327 75%);overflow:hidden}
 .rank1{--foil:#30acff}.rank2{--foil:#c569ff}.rank3{--foil:#ffd552}.rank4{--foil:#fff199;box-shadow:0 0 14px #f6bc51,inset 0 0 14px #54f8ff;background:conic-gradient(from 30deg,#ffee71,#f985df,#3634ac,#061327 45%,#071326 60%,#42dcec,#ffbb41,#ffee71)}
 .hero48{position:relative;max-width:min(34dvh,320px);margin:auto}
-.hero48 .art48+span{position:absolute;top:19%;left:8%;width:84%;height:72%;mask-image:radial-gradient(ellipse,#000 51%,transparent 73%)}
+.hero48 .art48+span{position:absolute;top:55%;left:50%;transform:translate(-50%,-50%);width:89%;height:auto;mask-image:radial-gradient(ellipse,#000 51%,transparent 73%)}
 .hero48 strong{position:absolute;top:0;left:3%;font:italic 1000 clamp(28px,8vw,55px) Georgia;color:var(--foil);text-shadow:1px 2px 2px #000,0 0 8px #000}
 .recruit48 h3{background:#06172be6;padding:5px;border-radius:4px}
 @media(prefers-reduced-motion:no-preference){
