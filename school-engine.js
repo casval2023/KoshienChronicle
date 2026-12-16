@@ -136,7 +136,7 @@ export function nextYear(s,dest=s.selected){
  // Only the original 18 slots recur. Each cohort has two optional numbers.
  const extra=prestige(s,t.id).intake-6;
  for(let j=0;j<extra;j++)admit(18+2*(s.year%3)+j);
- const l=s.lineups[t.id]??{};for(const k of Object.keys(l)){if(Array.isArray(l[k])&&k!=='order')l[k]=l[k].filter(id=>s.players[id]);else if(typeof l[k]==='string'&&!['dh'].includes(k)&&!s.players[l[k]])delete l[k];}}s.week=0;s.calendarWeek=0;s.trainingLog=[];s.phase='training';s.season='summer';s.bracket=[];s.log=[];s.last=null;s.qualified=false;s.champion=null;s.starts={};s.queue=null;s.pending=null;s.springField=[];rebirth(s);moveSchool(s,dest);spring32(s);scoutPotential(s);tuneRoster47(s,false);admit48(s,class48,events);
+ const l=s.lineups[t.id]??{};for(const k of Object.keys(l)){if(Array.isArray(l[k])&&k!=='order')l[k]=l[k].filter(id=>s.players[id]);else if(typeof l[k]==='string'&&!['dh'].includes(k)&&!s.players[l[k]])delete l[k];}}s.week=0;s.calendarWeek=0;s.trainingLog=[];s.phase='training';s.season='summer';s.bracket=[];s.log=[];s.last=null;s.qualified=false;s.champion=null;s.starts={};s.queue=null;s.pending=null;s.springField=[];rebirth(s);moveSchool(s,dest);spring32(s);scoutPotential(s);tuneRoster47(s,false);admit48(s,class48,events);arrival53(s);crossover53(s);
 events.splice(0,events.length,...events.filter(e=>!s.players[e.id]?.rebornFrom));s.lastGrowthEvents=events;rememberEvents(s,events);s.retries={};delete s.cheer50;delete s.conditionWeek;delete s.matchRetry;}
 export function saveLineup(s,order,field,rotation,middle,closer){if(s.worldInput)throw Error('代表戦が進行中です');const ps=ownRoster(s).filter(p=>p.active);const pos=['C','1B','2B','3B','SS','LF','CF','RF','P'];if(order.length!==9||new Set(order).size!==9||order.some(x=>!pos.includes(x)))throw Error('打順の守備位置は重複不可');const ids=Object.values(field).filter(Boolean),pitchIds=[...rotation,...middle,...(closer?[closer]:[])].filter(Boolean);if(new Set(ids).size!==ids.length||ids.some(id=>!ps.some(p=>p.id===id)))throw Error('野手の重複・無効選手');if(Object.keys(field).some(k=>!pos.includes(k)||k==='P'))throw Error('無効な守備位置');if(new Set(pitchIds).size!==pitchIds.length||pitchIds.some(id=>!ps.some(p=>p.id===id&&p.pitch)))throw Error('投手起用の重複・無効選手');s.lineups[s.selected]={dh:'off',...field,order:order.map(x=>x==='P'?'DH':x),rotation:rotation.filter(Boolean),middle:middle.filter(Boolean),closer:closer||null};lockTwoWay45(s);syncConversion(s);}
 export function ownRoster(s){return Object.values(s.players).filter(p=>p.team===s.selected);}
@@ -1461,4 +1461,117 @@ export function prepareWorld50(s){
  w.lesson50={step:w.step,rival,story};
  s.worldCup=w;rememberEvents(s,events);
  return w.lesson50;
+}
+
+// Exhibition games use isolated IDs even for two saves of the same school.
+export const guests53=['大学日本代表',...countries,'アメリカ'];
+export function side53(s,key,archives){
+ const club=schools.find(t=>'h'+t.id===key),saved=archives.find((_,i)=>'s'+i===key),guest=guests53.find(n=>'w'+n===key);
+ const pro=club53(key);if(pro)return pro;
+ if(club)return {name:club.name,ps:Object.values(s.players).filter(p=>p.active&&p.team===club.id).map(effective45),own:club.id===s.selected};
+ if(saved)return {name:saved.title,ps:saved.players,own:true};
+ if(guest)return {name:guest,ps:internationalTeam(s,guest).ps,country:guest===guests53[0]?null:guest};
+ throw Error('チームを選択してください');
+}
+export function match53(s,a,b,archives,seed){
+ if(a===b)throw Error('別のチームを選んでください');
+ const sides=[a,b].map(k=>side53(s,k,archives));
+ const v={seed,calendarVersion:2,year:s.year,players:{},teams:[],lineups:{},selected:null};
+ sides.forEach(({ps,name},i)=>{
+  const team='ex'+i;
+  if(ps.length<9||!ps.some(p=>p.pitch))throw Error(name+'の選手または投手が不足しています');
+  v.teams.push({id:team,name,short:name});v.lineups[team]={dh:'off'};
+  ps.forEach((p,j)=>{
+   const id=team+'-'+j;
+   v.players[id]={bats:'R',throws:'R',role:p.pitch?'SP':'RP',trajectory:p.ratings.power>=75?3:2,...structuredClone(p),active:true,adjusted45:true,team,id};
+  });
+ });
+ const g=simulateGame(v,{away:'ex0',home:'ex1',stage:'エキシビション',round:1},0);
+ verifyGame(g);
+ const country=sides[g.winner]?.own?sides[1-g.winner].country:null;
+ const loser=1-g.winner,club=sides[g.winner]?.own&&sides[loser].club;
+ const offer=club?{key:club,ids:sides[loser].ps.filter((p,j)=>g.participants.includes('ex'+loser+'-'+j)).map(p=>p.id)}:null;
+ return {g,country,offer};
+}
+export function invite53(s,country){
+ if(!guests53.slice(1).includes(country))return false;
+ const wins=s.exchange53?.year===s.year?s.exchange53.wins:[];
+ if(wins.includes(country))return false;
+ s.exchange53={year:s.year,wins:[...wins,country]};
+ return true;
+}
+function arrival53(s){
+ const invite=s.exchange53;
+ delete s.exchange53;
+ if(invite?.year!==s.year-1)return;
+ const wins=guests53.slice(1).filter(n=>invite.wins?.includes(n));
+ if(!wins.length)return;
+ const seed=hash(s.seed+'/exchange/'+s.year),r=rng(seed),pick=a=>a[Math.floor(r()*a.length)];
+ const country=pick(wins),idx=country==='アメリカ'?8:countries.indexOf(country);
+ const p=makePlayer(school(s.selected),s.year,pick([0,1,2,3,4,5,6,7,12,13,14]),1,seed);
+ const used=ownRoster(s);
+ p.id=s.selected+'-Y'+s.year+'-22';
+ p.number=23;while(used.some(q=>q.number===p.number))p.number++;
+ p.name=teamNames41(s,idx).find(n=>!used.some(q=>q.name===n));
+ p.country53=country;
+ const role=['contact','field','arm','power','catch','speed','eye','', 'power'][idx];
+ for(const k of AB){
+  const value=(p.pitch?40:59)+Math.floor(r()*20)+(k===role?20:0);
+  p.ratings[k]=value;p.potential[k]=Math.min(120,value+25+Math.floor(r()*14));
+ }
+ p.trajectory=p.ratings.power>=75?3:2;
+ if(p.pitch){
+  p.pitch={velocity:143+Math.floor(8*r()),control:66+Math.floor(17*r()),stamina:67+Math.floor(17*r()),break:13+Math.floor(6*r())};
+  p.pitchPotential={velocity:160,control:110,stamina:110,break:28};
+ }
+ s.players[p.id]=p;
+}
+
+import {newState,newNPBState} from './engine.js?v=050';
+const leagues53=new Map();
+function league53(code){
+ if(!leagues53.has(code))leagues53.set(code,code==='f'?newState():newNPBState());
+ return leagues53.get(code);
+}
+export function clubs53(code){
+ return league53(code).teams.map(t=>[code+t.id,t.name]);
+}
+function club53(key){
+ const code=key[0];
+ if(!['f','n'].includes(code))return;
+ const v=league53(code),t=v.teams.find(t=>code+t.id===key);
+ if(t)return {name:t.name,club:key,ps:Object.values(v.players).filter(p=>p.team===t.id&&p.active)};
+}
+export function sign53(s,offer){
+ if(!offer?.ids.length)return false;
+ const offers=s.offer53?.year===s.year?s.offer53.list:[];
+ if(offers.some(x=>x.key===offer.key))return false;
+ s.offer53={year:s.year,list:[...offers,offer]};
+ return true;
+}
+function crossover53(s){
+ const data=s.offer53;
+ delete s.offer53;
+ if(data?.year!==s.year-1)return;
+ const taken=new Set(Object.values(s.players).map(p=>key51(p.identity||p.name)));
+ const r=rng(hash(s.seed+'/cross/'+s.year));
+ for(const offer of shuffle(data.list.slice(),r)){
+  const t=club53(offer.key);
+  if(!t)continue;
+  const pool=t.ps.filter(p=>offer.ids.includes(p.id)&&!taken.has(key51(p.name)));
+  if(!pool.length)continue;
+  const q=pool[Math.floor(r()*pool.length)];
+  const p=makePlayer(school(s.selected),s.year,q.pitch?12:0,1,s.seed);
+  Object.assign(p,{id:s.selected+'-Y'+s.year+'-23',number:24,club53:t.name,star:offer.key[0]==='n'?'歴代プロ':'ファンタジー',name:q.name,identity:q.name,bats:q.bats,throws:q.throws,role:q.role,trajectory:q.trajectory,positions:{...q.positions},twoWay:!!q.pitch&&(!!q.twoWay||Object.keys(q.positions).length>0)});
+  while(ownRoster(s).some(x=>x.number===p.number))p.number++;
+  function copy(group,limits,raw){
+   for(const [k,value] of Object.entries(raw)){
+    group[k]=clamp(Math.round(value*(k==='velocity'?.95:.84)),1,ceiling(k));
+    limits[k]=Math.min(ceiling(k),Math.max(value,group[k]+(k==='velocity'?11:k==='break'?9:28)));
+   }
+  }
+  copy(p.ratings,p.potential,q.ratings);
+  if(q.pitch)copy(p.pitch,p.pitchPotential,q.pitch);
+  s.players[p.id]=p;return;
+ }
 }

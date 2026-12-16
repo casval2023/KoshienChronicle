@@ -185,8 +185,8 @@ body:not(.practice-mode) main>section h2{font-size:16px;margin:4px 0}}
 .pool48 button{display:grid;align-items:center;grid-template-columns:24% 1fr auto;text-align:left;gap:8px;background:#0b2439;border:1px solid #45627b;margin:2px 0}
 .pool48 button[aria-pressed=true]{border-color:#ffd867;background:#19415a;box-shadow:inset 3px 0 #ffd867}
 .pool48 em,.scout48 h3,.numbers48 b{color:#ffdb81;font-style:normal}
-.art48{display:block;width:100%;aspect-ratio:var(--ratio);background-image:url(./scenes/scout48.png);background-repeat:no-repeat;border-radius:5px}
-.pool48 .art48{width:min(100%,calc(51px * (var(--ratio))));justify-self:center}
+.art48{display:block;width:100%;aspect-ratio:1;background-size:201% 201%;background-color:#11253a;background-repeat:no-repeat;border-radius:5px}
+.pool48 .art48{width:min(100%,51px);justify-self:center}
 .buttons48,.compare48,.numbers48{display:grid;gap:5px;grid-template-columns:repeat(2,minmax(0,1fr))}
 .numbers48{grid-template-columns:repeat(auto-fit,minmax(min(100%,106px),1fr));margin:6px 0}
 .numbers48 span{padding:4px;background:#041728;border-radius:4px;text-align:center;font-size:12px}
@@ -194,7 +194,6 @@ body:not(.practice-mode) main>section h2{font-size:16px;margin:4px 0}}
 .recruit48{--foil:#bac5d1;position:relative;padding:6px;text-align:center;border-radius:12px;border:2px solid var(--foil);background:radial-gradient(ellipse at top,var(--foil),#071327 75%);overflow:hidden}
 .rank1{--foil:#30acff}.rank2{--foil:#c569ff}.rank3{--foil:#ffd552}.rank4{--foil:#fff199;box-shadow:0 0 14px #f6bc51,inset 0 0 14px #54f8ff;background:conic-gradient(from 30deg,#ffee71,#f985df,#3634ac,#061327 45%,#071326 60%,#42dcec,#ffbb41,#ffee71)}
 .hero48{position:relative;max-width:min(34dvh,320px);margin:auto}
-.hero48 .art48+span{position:absolute;top:55%;left:50%;transform:translate(-50%,-50%);width:89%;height:auto;mask-image:radial-gradient(ellipse,#000 51%,transparent 73%)}
 .hero48 strong{position:absolute;top:0;left:3%;font:italic 1000 clamp(28px,8vw,55px) Georgia;color:var(--foil);text-shadow:1px 2px 2px #000,0 0 8px #000}
 .recruit48 h3{background:#06172be6;padding:5px;border-radius:4px}
 @media(prefers-reduced-motion:no-preference){
@@ -213,8 +212,6 @@ body:not(.practice-mode) main>section h2{font-size:16px;margin:4px 0}}
 .prism48 .hero48:after{animation:gold48 1.12s steps(1) forwards}
 @keyframes gold48{from{opacity:1}to{opacity:0}}
 }
-.hero48 strong{display:none}
-.missing481 .hero48 strong{display:block;inset:25% 0 auto}
 .signed481>b{display:block;font-size:21px;letter-spacing:.15em;color:#fff1ae;text-shadow:0 0 10px #fc8}
 @media(prefers-reduced-motion:no-preference){
 .signed481.appear48{animation-duration:1.15s}
@@ -267,3 +264,40 @@ body .name48{display:inline-block;line-height:1.35;font-size:inherit;white-space
 #day501 .primary{width:100%;margin-top:14px}
 @media(prefers-reduced-motion:no-preference){#day501[open]{animation:open501 .32s ease-out}.gain501{animation:open501 .32s .2s backwards}}
 @keyframes open501{from{opacity:0;transform:translateY(10px) scale(.93)}to{opacity:1;transform:none}}
+
+.loaded52 .art48{background-image:url(./scenes/scout52.webp)}
+.scout48 .hero48{max-width:min(28dvh,246px);border-radius:7px;overflow:hidden;box-shadow:0 0 9px var(--foil)}
+.hero48 .art48:after{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 -18px 25px -12px var(--foil),inset 0 0 0 1px var(--foil);background:linear-gradient(135deg,#00152acf,transparent 38%)}
+.hero48 strong{color:white;top:auto;bottom:2%;line-height:1.1;text-shadow:0 2px 3px #000,0 0 9px var(--foil);-webkit-text-stroke:1px var(--foil)}
+.missing52 .hero48 strong{inset:27% 0 auto;font-size:clamp(28px,10vw,52px)}
+.missing52 .hero48:before{content:'画像未取得';position:absolute;bottom:10%;left:0;right:0;color:#b4cbd9;font-size:11px}
+.waiting52>*{visibility:hidden}
+.waiting52:before{content:'スカウト報告を開封中…';position:absolute;inset:0;display:grid;place-items:center;background:#081e35;color:white;font-size:12px}
+.pair52{font-size:14px;margin:0 0 7px}
+.pair52 small,.numbers48 .higher52 b{color:#74ffce}
+.pair52+.compare48 article{display:flex;flex-direction:column;min-width:0;padding:4px}
+.pair52+.compare48 .hero48{margin:0 auto;width:100%}
+.pair52+.compare48 h3{font-size:13px;margin:5px 0 0;padding:4px 0}
+.pair52+.compare48 .numbers48{grid-template-columns:1fr;gap:3px}
+.pair52+.compare48 .numbers48 span{display:flex;flex-wrap:wrap;justify-content:space-between;font-size:clamp(10px,3vw,13px)}
+.pair52+.compare48 button{margin-top:auto;font-size:13px;padding:7px 2px}
+@media(prefers-reduced-motion:no-preference){.recruit48.appear48{animation-duration:1.15s}}
+.arena53{text-align:center;background:linear-gradient(#071732a1,#061b30f2),url(./scenes/stadium.webp) center/cover}
+.side53{background:#07192be8;border:1px solid #47738d;border-radius:10px;padding:10px;text-align:left}
+.side53 small,.letter53{color:#ffe39a}
+.side53 select{width:100%;min-width:0;margin:6px 0;font-weight:bold}
+.side53 summary{font-size:12px;padding:5px 0}
+.arena53>b{display:block;font:bold italic 21px Georgia;color:#ffcf70;padding:5px}
+.letter53{background:linear-gradient(125deg,#263658,#171326);padding:12px;border:1px solid #eab95e;border-radius:10px;line-height:1.7}
+.loaded52 .legend53{background-size:cover;background-position:right center}
+.loaded52 .ace53{background-image:url(./scenes/ace53.webp)}
+.loaded52 .slug53{background-image:url(./scenes/slug53.webp)}
+.legend53:before{content:'';position:absolute;inset:3px;border:1px solid var(--foil);border-radius:5px;box-shadow:0 0 8px var(--foil),inset 0 0 12px var(--foil);background:linear-gradient(22deg,#05041de0,transparent 44%),radial-gradient(ellipse at top left,var(--foil),transparent 27%)}
+.rank4 .legend53:before{border:2px solid #fff6c4;background:linear-gradient(24deg,#4c198fc9,transparent 43%),linear-gradient(135deg,#88ffff99,transparent 26%,transparent 71%,#ff8dfd88)}
+.hero48:has(.legend53) strong{font-size:clamp(26px,7vw,45px);letter-spacing:-1px;left:6%;bottom:4%}
+@media(prefers-reduced-motion:no-preference){
+.appear48 .legend53:before,.prism48 .legend53:before{animation:glow53 1.45s ease-in-out 2}
+@keyframes glow53{50%{box-shadow:0 0 12px white,inset 0 0 22px var(--foil)}}
+}
+.failace53 .ace53,.failslug53 .slug53,.failscout52 .art48:not(.legend53){background-image:none}
+.failace53 .ace53:before,.failslug53 .slug53:before,.failscout52 .art48:not(.legend53):before{content:'画像未取得';font-size:10px;color:white}

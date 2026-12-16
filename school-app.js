@@ -4,7 +4,7 @@ import {reel,practiceReel,gameReel,opening} from './cinema.js?v=0501';
 import {banner,trainingBanner,matchBanner,isFinal,preview} from './highlights.js?v=050';
 import {eventConfig,eventSettingsHTML,bindEventSettings,eventCards,rankEvents,gameCelebration,playEffect} from './chronicle-events.js?v=050';
 import {mountLive,boxScore,lineupSummary} from './chronicle-ui.js?v=050';
-import {schools} from './schools.js?v=030';import {rivalInfo,coachInfo,form,specialty,operate,traitHints,campCourses,campAvailable,runCamp,freshmanProfile,storyRates,createSchoolState,train,trainPeriod,trainingPlan,setTrainingPlan,trainingAptitude,startTournament,nextRound,nextYear,ownRoster,getSchool,renameOwnPlayer,migrateHiddenNames,migrateNewSchools,trainingSnapshot,migrateCalendar,dateLabel,trainingEnd,advanceAfterSummer,beginLive,finishLive,saveLineup,growthPhaseConfig,playerScore} from './school-engine.js?v=051';import {AB,POS_JP} from './roster.js?v=030';import {selectLineup,metrics,CODES} from './engine.js?v=050';
+import {schools} from './schools.js?v=030';import {rivalInfo,coachInfo,form,specialty,operate,traitHints,campCourses,campAvailable,runCamp,freshmanProfile,storyRates,createSchoolState,train,trainPeriod,trainingPlan,setTrainingPlan,trainingAptitude,startTournament,nextRound,nextYear,ownRoster,getSchool,renameOwnPlayer,migrateHiddenNames,migrateNewSchools,trainingSnapshot,migrateCalendar,dateLabel,trainingEnd,advanceAfterSummer,beginLive,finishLive,saveLineup,growthPhaseConfig,playerScore} from './school-engine.js?v=053';import {AB,POS_JP} from './roster.js?v=030';import {selectLineup,metrics,CODES} from './engine.js?v=050';
 const KEY='koshien-chronicle-v1:'+location.pathname.replace(/index\.html$/,'');let s=null,tab='home',editId=null,potentialKey='contact';const app=document.querySelector('#app'),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const options=(arr,val)=>arr.map(([v,n])=>`<option value="${esc(v)}" ${v===val?'selected':''}>${esc(n)}</option>`).join('');const save=()=>localStorage.setItem(KEY,JSON.stringify({...s,teams:undefined}));const restore=x=>{if(x?.version!==1||!getSchool(x.selected)||!x.players||!Array.isArray(x.history)||!['training','local','national','done','summerDone','autumnLocal','regional','spring'].includes(x.phase))throw Error('保存形式が違います');const restored={...x,teams:schools};migrateHiddenNames(restored);migrateCalendar(restored);migrateNewSchools(restored);if(!restored.managers)spring32(restored,"restore");const cfg=restored.lineups?.[restored.selected];
  if(cfg?.order&&!cfg.pins45&&!restored.worldInput)lockTwoWay45(restored);
  if(restored.worldInput&&!restored.worldCup?.lesson50)restored.legacyLive50=true;return initCareer(restored);};try{let x=localStorage.getItem(KEY);if(x){s=restore(JSON.parse(x));if(JSON.stringify({...s,teams:undefined})!==x)save();}}catch(e){app.textContent='保存データ読み込み失敗：'+e.message;throw e;}
@@ -54,7 +54,7 @@ if(tab==='home'&&meetMirai(s))h+='<button class="primary" id="mirai33">Dr.ミラ
 if(tab==='home'&&afterLoss(s)){h+=recoveryPanel()+'<div class="bar"><button data-popup="games">大会結果</button><button data-popup="result">練習履歴</button>'+(s.lastBox?'<button id="lastBox">最新試合</button>':'')+'</div>';}else if(tab==='home'&&!compact){h+=`<section class="calendar"><h2>${dateLabel(s)}　${phaseLabel()}</h2><div class="calendar-track">${[['春練習',0],['夏予選',12],['夏甲子園',16],['秋大会',24],['冬練習',28],['春甲子園',44]].map(([n,w],i,a)=>`<span class="${s.calendarWeek>=w&&(i===a.length-1||s.calendarWeek<a[i+1][1])?'current':''}">${n}</span>`).join('')}</div>`;if(s.phase==='training')h+=`<p>${s.season==='winter'?`春の選抜：${s.springField?.includes(s.selected)?'出場決定！':'選出外（他校の結果を見届ける）'}`:'次の大会まで '+(trainingEnd(s)-s.calendarWeek)+'週'}</p><button class="primary" data-jump="practicePanel">練習へ</button>`;else if(campAvailable(s)){h+=campPanel();if(s.phase==='done'&&s.season==='winter')h+='<button id="nextYear">合宿せず3月末の進路選択へ</button>';}else if(s.phase==='summerDone'||s.phase==='done'){if(s.lastCamp?.year===s.year&&s.lastCamp.season===s.season)h+='<button id="campReview">合宿の成果</button>';h+=`<p>優勝：${esc(getSchool(s.champion)?.name??'—')}</p><p>${s.champion===s.selected?'全国制覇！':s.qualified?'甲子園出場':'出場ならず'}</p>${s.season==='summer'?worldPanel()+'<button class="primary" id="afterSummer">3年生引退・新チーム結成</button>':'<button class="primary" id="nextYear">3月末・留任／異動を選ぶ</button>'}`;}else{h+=`<p>${s.pending?'自校の試合：'+esc(getSchool(s.pending.away).name)+' vs '+esc(getSchool(s.pending.home).name):'大会進行中'}</p><div class="bar"><button class="primary" id="watchRound">${s.pending?'試合を再開（最初から）':'自校試合を1球采配'}</button><button id="round">高速進行</button></div>`;}h+='</section>';if(s.phase==='training')h+=trainingPanel();else h+=`<details><summary>チーム力・育成履歴</summary>${trainingPanel()}</details>`;if(s.last)h+=`<details><summary>最新試合　${esc(s.last.stage)}　${s.last.score.join(" − ")}</summary>${s.lastBox?'<button id="lastBox">両校の個人成績・打席ログ</button>':''}<div class="score">${esc(s.last.teams[0])} ${s.last.score.join(' − ')} ${esc(s.last.teams[1])}</div><div class="scroll"><table><tr><th>選手</th><th>打数</th><th>安打</th><th>本塁打</th><th>打点</th><th>投球回</th><th>奪三振</th></tr>${s.last.players.map(p=>`<tr><td>${name48(p)}</td><td>${p.b[2]}</td><td>${p.b[3]}</td><td>${p.b[6]}</td><td>${p.b[11]}</td><td>${Math.floor(p.p[2]/3)}.${p.p[2]%3}</td><td>${p.p[7]}</td></tr>`).join('')}</table></div></details>`;h+=`<details><summary>大会結果</summary><div class="scroll">${s.log.slice().reverse().map(x=>`<div class="game ${x.own?'own':''}"><small>${esc(x.stage)}</small><br>${esc(x.a)} ${x.score.join(' − ')} ${esc(x.b)}</div>`).join('')||'大会開始前'}</div></details>`;}
 if(tab==='roster'){const ps=ownRoster(s).filter(p=>p.active),l=selectLineup(s,s.selected,(s.starts?.[s.selected]??0)+1);if(!ps.some(p=>p.id===editId))editId=ps[0]?.id??null;h+=lineupEditor(ps,l)+`<section><h2>選手名鑑</h2><div class="bar"><button id="skills45">特殊能力</button><button id="pitch34">投手能力一覧</button><button id="freshmen">新入部員紹介</button><button id="careerNow">選手の現在地・出場状況</button></div><details class="fold33"><summary>選手名を変更</summary><form id="nameForm"><label>編集する選手<select id="editPlayer">${options(ps.map(p=>[p.id,p.name+'（'+p.grade+'年）']),editId)}</select></label><label>選手名<input id="editName" type="text" maxlength="40" required value="${esc(s.players[editId]?.name??'')}" style="width:100%"></label><button class="primary" type="submit">選手名を保存</button><p class="note">名前のみ変更。能力・成績・選手IDは維持されます。</p></form></details><details class="fold33"><summary>全選手の能力一覧</summary>${slide46(ps)}</details></section>`;}
 if(tab==='stats')h+=schoolStats();
-if(tab==='history')h+=`<section><h2>記録室</h2><button id="teams46">歴代チームの保存・閲覧</button><button class="primary" id="hall40">トロフィー・全国制覇・歴代最高・全戦績</button><p class="note">初期化後も、このブラウザーに監督記録が残ります。端末変更時はバックアップを使用してください。</p><button id="careerCards">卒業生一覧・選手人生カード（${s.graduates.length}人）</button><p class="note">現在のプレイの全赴任校を対象に、卒業年度・成績・能力で並べ替えできます。</p></section>`;
+if(tab==='history')h+=`<section><h2>記録室</h2><button class="primary" id="ex53">エキシビションマッチ</button><button id="teams46">歴代チームの保存・閲覧</button><button class="primary" id="hall40">トロフィー・全国制覇・歴代最高・全戦績</button><p class="note">初期化後も、このブラウザーに監督記録が残ります。端末変更時はバックアップを使用してください。</p><button id="careerCards">卒業生一覧・選手人生カード（${s.graduates.length}人）</button><p class="note">現在のプレイの全赴任校を対象に、卒業年度・成績・能力で並べ替えできます。</p></section>`;
 if(tab==='settings')h+=tactics46()+`<section>${admissionPick(s.admission??'boost')}<small>変更は自動保存。次の4月から反映。転生予約とマネージャーは別枠です。</small><details class="fold33"><summary>演出モード・育成イベント</summary>${eventSettingsHTML(s,true)}</details><details class="fold33"><summary>成長期設定</summary><p class="note">1人・1週ごとの発生率。成長期は期待成長量1.6倍、翌週も継続することがあります。0%で停止。</p><label>突入率 %<input id="phaseStart" type="number" min="0" max="100" step="0.1" value="${growthPhaseConfig(s).start}"></label><label>継続率 %<input id="phaseContinue" type="number" min="0" max="100" step="0.1" value="${growthPhaseConfig(s).continue}"></label><button id="phaseSave">成長期設定を保存</button></details><details class="fold33"><summary>選手人生イベント</summary><p class="note">超覚醒は練習後0.2%、合宿後2%、試合後1%。全能力と上限＋5〜15（変化量換算）。週戻しと試合再挑戦は各年2回、直後のみ。画面再読込で戻れなくなります。</p><p class="note">1チーム・1週ごと。限界突破は上限到達済みの能力を再び伸ばせます。突破抽選に外れた週は成長の転機で能力＋1のチャンス。対象がいない場合は発生しません。</p>
 <label>限界突破 % <input id="limitRate" type="number" min="0" max="100" value="${storyRates(s).limit}"></label>
 <label>成長の転機 % <input id="turnRate" type="number" min="0" max="100" value="${storyRates(s).turn}"></label>
@@ -70,7 +70,7 @@ on('opp46',()=>{
  const id=match.away===s.selected?match.home:match.away;
  popup(view.teams.find(t=>t.id===id).name+' ／ 選手能力',team46(Object.values(view.players).filter(p=>p.active&&p.team===id)));
 });
-on('teams46',shelf46);
+on('teams46',shelf46);on('ex53',()=>exhibition53());
 on('save46',()=>{const plan=Object.fromEntries(['bunt','steal','swing'].map(k=>[k,app.querySelector('#t46'+k).value]));act(()=>{s.tactics46=plan});if(!app.querySelector('#err')?.textContent)app.querySelector('#save46').textContent='保存しました'});
 on('skills45',()=>popup('特殊能力',skillsPage45()));
 app.querySelectorAll('[data-detail45]').forEach(b=>b.onclick=()=>{
@@ -161,11 +161,13 @@ function campResult() {
 function freshmen() {
   const members=ownRoster(s).filter(p=>p.grade===1).sort((a,b)=>Number(!!b.talentEvent)-Number(!!a.talentEvent));
   const full=eventConfig(s).effect==='full';
+  const pro=members.find(p=>p.club53);
+  const guest=members.find(p=>p.country53);
   const talent=members.find(p=>p.talentEvent);
   const intro=full ? banner({photo:talent?'bat':'stadium',label:s.year+'年目  /  4月',title:talent?'天才現る':'新入部員',detail:talent?talent.name+' 入部！':members.length+'人が仲間に加わった',tone:talent?'prism':'gold'}) : '';
-  popup('新入部員紹介・'+members.length+'人',intro+paths48()+'<p class="note">得意分野は現在の能力、伸びやすさは練習適性から判定。個別指示の参考にしよう。</p>'+members.map(p=>{
+  popup('新入部員紹介・'+members.length+'人',intro+(pro?'<div class="letter53">✦ あの対戦相手が、新入生に！<br>'+esc(pro.club53)+'から '+name48(pro)+' が転生入部。</div>':'')+(guest?'<div class="letter53">✦ 海を越えて、入部！<br>'+esc(guest.country53)+'から '+name48(guest)+' がやってきた。<br>「あの試合を見て、このチームで戦いたいと思いました！」</div>':'')+paths48()+'<p class="note">得意分野は現在の能力、伸びやすさは練習適性から判定。個別指示の参考にしよう。</p>'+members.map(p=>{
     const f=freshmanProfile(p,s.seed);
-    return `<div class="game"><small>#${p.number}</small> <b>${name48(p)}</b> ${p.scoutRank?'推薦 '+p.scoutRank:''} ${p.star?'★ '+esc(p.star)+' ':p.rebornFrom?'★ 転生 ':''}${p.diamond?'◆ 原石・高潜在能力 ':''}${p.talentEvent?'★ 天才型 ':''}${[...(p.pitch?['P']:[]),...Object.keys(p.positions)].map(posBadge).join('')}　${f.personality}<br><small>${traitHints[f.personality]}</small>
+    return `<div class="game"><small>#${p.number}</small> <b>${name48(p)}</b> ${p.country53?'留学生・'+esc(p.country53)+' ':''}${p.scoutRank?'推薦 '+p.scoutRank:''} ${p.star?'★ '+esc(p.star)+' ':p.rebornFrom?'★ 転生 ':''}${p.diamond?'◆ 原石・高潜在能力 ':''}${p.talentEvent?'★ 天才型 ':''}${[...(p.pitch?['P']:[]),...Object.keys(p.positions)].map(posBadge).join('')}　${f.personality}<br><small>${traitHints[f.personality]}</small>
     <br>得意　${skillNames[f.best]} ${f.value}${f.best==='velocity'?' km/h':''}　<span class="growth">練習適性　${skillNames[f.aptitude]} ×${trainingAptitude(p,f.aptitude).toFixed(2)}</span></div>`;
   }).join(''));
 }
@@ -258,7 +260,7 @@ function showSamples(config) {
   menu.prepend(sample);
 }
 
-import {lockTwoWay45,manager,spring32,startConversions,cancelConversion,syncConversion,job} from './school-engine.js?v=051';
+import {lockTwoWay45,manager,spring32,startConversions,cancelConversion,syncConversion,job} from './school-engine.js?v=053';
 var checkpoint;
 function remember(kind){
  checkpoint={kind,before:structuredClone(s)};
@@ -355,7 +357,7 @@ function growth32(a=s.last?.growth,hero=null){
  const gains=a.changes.filter(x=>x.n>0).map(x=>name48(x)+' '+skillNames[x.k]+'＋'+x.n);
  return (hero?performance50(hero):a.mvp?'<p class="star46">★ 自校の活躍選手　'+player49(s.players[a.mvpId],a.mvp)+'</p>':'')+eventCards(a.events,s,true)+'<details open><summary>試合での成長</summary>'+(gains.join(' ／ ')||'通常の能力上昇なし')+'</details>';
 }
-import {afterLoss,meetMirai,recoveryPractice} from './school-engine.js?v=051';
+import {afterLoss,meetMirai,recoveryPractice} from './school-engine.js?v=053';
 function trainAgain(focus,mode='manual',weeks=1){
  const old=s,prior=checkpoint;
  let r;
@@ -412,7 +414,7 @@ function recoveryPanel(){
  return `<section class="rebuild"><h2>敗退後の練習</h2><small>${s.season==='summer'?'1・2年生':'現役部員'}で練習し、他校の試合を1ラウンド進めます。</small>
  <div class="practice-grid compact-grid">${Object.entries(focusNames).map(([id,name])=>`<button data-train="${id}">${name}</button>`).join('')}</div>
  <button id="round">練習せず進める</button>${campAvailable(s)?'<details><summary>練習の代わりに合宿する</summary>'+campPanel()+'</details>':''}</section>`;
-}import {regionOf,prestige,friendly,recordSplit} from './school-engine.js?v=051';
+}import {regionOf,prestige,friendly,recordSplit} from './school-engine.js?v=053';
 function statValue(p,key,st){
  const m=metrics(st);
  return ({score:p.score??playerScore(p),hr:st?.b[6]??0,avg:m.avg,hit:st?.b[3]??0,rbi:st?.b[11]??0,win:st?.p[11]??0,k:st?.p[7]??0,ra:m.ra9})[key]??p.ratings?.[key]??p.pitch?.[key]??null;
@@ -519,7 +521,7 @@ function scheduleFriendly(){
 function admissionPick(v){
  return `<label>自校への特別入学<select id="admit34">${options([['boost','優遇あり（毎春 約33％）'],['normal','優遇なし（10％）'],['off','自校への自動転生なし']],v)}</select></label>`;
 }
-import {worldStatus,playWorld,prepareWorld50,personal50} from './school-engine.js?v=051';
+import {worldStatus,playWorld,prepareWorld50,personal50} from './school-engine.js?v=053';
 function worldPanel(){
  const w=worldStatus(s);
  if(!w)return '';
@@ -659,7 +661,7 @@ function bindBoard(f,ps){
  f.querySelector('#mode35').onclick=e=>{mode=mode==='skill'?'stats':'skill';e.target.textContent=mode==='skill'?'成績を見る':'能力を見る';refresh()};
  f.addEventListener('change',e=>{guard='';reserve46='';repin=e.target.matches('[data-rotation],[data-middle],#closer');refresh()});refresh();
 }
-import {initCareer,offers,worldLive,worldSetup,matchView,upcoming,analysis40,summerSize} from './school-engine.js?v=051';
+import {initCareer,offers,worldLive,worldSetup,matchView,upcoming,analysis40,summerSize} from './school-engine.js?v=053';
 const pastKey=KEY+':hall40';
 const areaNames=['北海道','東北','関東','東京','北信越','東海','近畿','中国','四国','九州'];
 function area40(id){
@@ -734,7 +736,7 @@ function march40(){
  d.querySelector('#sign40').onclick=()=>{
   if(pick.value!==s.selected&&!confirm(getSchool(pick.value).name+'に赴任しますか？'))return;
   const old=s;
-  try{s=structuredClone(old);const reserve=d.querySelector('#marchReserve');if(reserve)s.rebirthId=reserve.value;nextYear(s,pick.value);save();checkpoint=null;d.close();tab='home';render();if(eventConfig(s).effect!=='off'){freshmen();playEffect(eventConfig(s))}}
+  try{s=structuredClone(old);const reserve=d.querySelector('#marchReserve');if(reserve)s.rebirthId=reserve.value;nextYear(s,pick.value);save();checkpoint=null;d.close();tab='home';render();if(eventConfig(s).effect!=='off'||ownRoster(s).some(p=>p.grade===1&&(p.country53||p.club53))){freshmen();if(eventConfig(s).effect!=='off')playEffect(eventConfig(s))}}
   catch(e){s=old;alert(e.message)}
  };
 }
@@ -994,7 +996,7 @@ function shelf46(){
  }
  d.querySelector('#keep46').onclick=()=>{
   if(teams.length>=10)return;
-  const players=ownRoster(s).map(effective45).map(({name,grade,positions,ratings,pitch,skills45})=>({name,grade,positions,ratings,pitch,skills45}));
+  const players=ownRoster(s).map(effective45).map(({name,grade,positions,ratings,pitch,skills45,bats,throws,trajectory,twoWay,role})=>({name,grade,positions,ratings,pitch,skills45,bats,throws,trajectory,twoWay,role}));
   update([{id:s.careerId+'-'+Date.now(),title:getSchool(s.selected).name+' '+dateLabel(s),players},...teams]);
  };
  d.querySelectorAll('[data-team46]').forEach(x=>x.parentElement.ontoggle=()=>{if(!x.innerHTML&&x.parentElement.open)x.innerHTML=team46(teams[+x.dataset.team46].players.map(p=>({...p,adjusted45:true})))});
@@ -1004,17 +1006,15 @@ function shelf46(){
  });
 }
 
-import {scouts48,research48,range48,reveal48,rarity48} from './school-engine.js?v=051';
+import {scouts48,research48,range48,reveal48,rarity48} from './school-engine.js?v=053';
 function name48(p){return player49(p?.positions||p?.pitch||p?.pos?p:s?.players?.[p?.id]??p,p?.name)}
 function paths48(){
  return s.destinations48?.length?'<details class="game"><summary>昨年度の候補の進学先</summary>'+s.destinations48.map(v=>'<p>'+name48(v)+'　'+v.rank+' ／ '+esc(getSchool(v.team).name)+'</p>').join('')+'</details>':'';
 }
-// The approved concept sheet doubles as an atlas. Clip illustrations only.
-function art48(pos,rank){
- const areas=rank?[[19,743,280,249],[333,743,280,249],[616,743,285,249],[910,743,279,249],[1200,738,303,254]][rarity48.indexOf(rank)]:
- pos==='P'?[573,175,442,354]:pos==='C'?[1080,67,311,173]:pos.endsWith('F')?[1195,474,320,216]:[1193,266,263,185];
- const [x,y,w,h]=areas;
- return '<span aria-hidden="true" class="art48" style="--ratio:'+w+'/'+h+';background-size:'+153600/w+'% '+102400/h+'%;background-position:'+100*x/(1536-w)+'% '+100*y/(1024-h)+'%"></span>';
+function art48(pos,premium=false){
+ if(premium)return '<span aria-hidden="true" class="art48 legend53 '+(pos==='P'?'ace53':'slug53')+'"></span>';
+ const x=pos==='C'||pos.endsWith('F'),y=pos!=='P'&&pos!=='C';
+ return '<span aria-hidden="true" class="art48" style="background-position:'+(x?'99.5%':'0.5%')+' '+(y?'99.5%':'0.5%')+'"></span>';
 }
 function board48(index,flash=false){
  const a=scouts48(s),march=s.calendarWeek>=44,done=s.phase==='done'&&s.season==='winter';
@@ -1023,14 +1023,19 @@ function board48(index,flash=false){
  const pos=k=>k==='P'?'投手':k==='C'?'捕手':k.endsWith('F')?'外野手':k==='SS'?'遊撃手':POS_JP[k]+'塁手';
  const row=(x,i)=>`<button data-pool="${i}" aria-pressed="${i===j}">${art48(x.pos)}<span><b>${name48(x)}</b>　${pos(x.pos)}<br><small>${x.season}　${x.checked?'調査済':'未調査'}　才能 ${range48(x,'talent')}</small></span><em>${a.pick===i?'推薦':'›'}</em></button>`;
  const shown=a.final?a.choice:Number(!!a.again),mode=eventConfig(s).effect;
+ const compare=a.again&&!a.final;
+ const value=(d,key)=>d.pitch?.[key]??d.ratings[key];
  const card=(d,i)=>{
   const r=d.scoutRank,k=rarity48.indexOf(r);
-  return `<article class="recruit48 rank${k} ${flash&&mode!=='off'&&i===shown?(k===4&&mode==='full'?'prism48':'appear48')+(a.final?' signed481':''):''}">
-   <div class="hero48">${art48('',r)}${art48(c.pos)}<strong>${r}</strong></div>
-   <h3>${['普通','優秀','原石','天才','怪物'][k]}　${name48(c)} ／ ${pos(c.pos)}</h3>
-   <div class="numbers48">${keys.map(key=>'<span>'+skillNames[key]+' <b>'+(d.pitch?.[key]??d.ratings[key])+(key==='velocity'?' km/h':'')+'</b></span>').join('')}</div>
+  return `<article class="recruit48 rank${k}" data-rank="${r}">
+   <div class="hero48">${art48(c.pos,k>=2)}<strong>${r}</strong></div>
+   <h3>${['普通','優秀','原石','天才','怪物'][k]}${compare?'・'+(i?'再抽選':'初回'):'　'+name48(c)+' ／ '+pos(c.pos)}</h3>
+   <div class="numbers48">${keys.map(key=>{
+    const higher=compare&&value(d,key)>value(c.draws[1-i],key);
+    return '<span'+(higher?' class="higher52"':'')+'>'+skillNames[key]+' <b>'+(higher?'▲':'')+value(d,key)+(key==='velocity'?' km/h':'')+'</b></span>';
+   }).join('')}</div>
    ${d.beyond49?.length?'<div class="scout49"><b>予測突破！</b>'+d.beyond49.map(x=>skillNames[x.key]+' '+esc(x.estimate)+' → <strong>'+x.after+(x.key==='velocity'?' km/h':'')+'</strong>').join('<br>')+'</div>':''}
-   ${a.final?'<b>入部決定</b>':'<button class="primary" data-admit="'+i+'">'+(a.again?(i?'再抽選':'初回')+'の結果で':'')+'入部決定</button>'}</article>`;
+   ${a.final?'<b>入部決定</b>':'<button class="primary" data-admit="'+i+'">'+(a.again?(i?'再抽選':'初回')+'で':'')+'入部決定</button>'}</article>`;
  };
  let body='<section class="scout48"><small>'+dateLabel(s)+'　'+prestige(s).label+' ／ 推薦枠 1人</small>';
  if(!a.open){
@@ -1041,20 +1046,38 @@ function board48(index,flash=false){
   if(march&&a.pick>=0)body+='<button class="primary" id="draw48">'+name48(a.pool[a.pick])+' の抽選へ</button>';
   if(done&&a.pick<0)body+='<button id="skip48">推薦なしで監督の進路へ</button>';
  }else{
-  body+='<h3>3月　スカウト結果</h3><div class="compare48">'+(a.final?card(c.draws[a.choice],a.choice):c.draws.slice(0,a.again?2:1).map(card).join(''))+'</div>';
+  body+='<h3>3月　スカウト結果</h3>'+(compare?'<div class="pair52">'+name48(c)+' ／ '+pos(c.pos)+'　<small>▲ 高い方</small></div>':'')+'<div class="compare48">'+(a.final?card(c.draws[a.choice],a.choice):c.draws.slice(0,a.again?2:1).map(card).join(''))+'</div>';
   if(!a.final&&!a.again)body+='<button id="again48" '+(!left('week')?'disabled':'')+'>再抽選は1回限り（1週戻ると共通・残り'+left('week')+'回）</button>';
   body+=mode==='off'?'<small>演出OFFです。設定から変更できます。</small>':matchMedia('(prefers-reduced-motion: reduce)').matches?'<small>端末の動きを減らす設定に合わせて静止画で表示しています。</small>':'<button id="replay481">演出をもう一度見る（消費なし）</button>';
   if(a.final&&done)body+='<button class="primary" id="go48">監督の進路へ</button>';
  }
  const d=popup('中学生スカウト',body+paths48()+'</section>');
- const sheet=new Image();
- sheet.onerror=()=>{
-  if(!d.isConnected)return;
-  d.classList.add('missing481');
-  d.querySelector('.scout48').insertAdjacentHTML('afterbegin','<p role="alert">画像を読み込めません。scenes/scout48.png の配置を確認してください。抽選結果には影響しません。</p>');
- };
- sheet.src='./scenes/scout48.png';
- if(flash&&mode!=='off')playEffect(eventConfig(s),c.draws[shown].scoutRank==='UR'?'champion':'great');
+ const target=flash&&mode!=='off'?d.querySelectorAll('.recruit48')[a.final?0:shown]:null;
+ const files=new Set(Array.from(d.querySelectorAll('.art48'),el=>el.classList.contains('ace53')?'ace53':el.classList.contains('slug53')?'slug53':'scout52'));
+ const section=d.querySelector('.scout48');
+ if(target)target.classList.add('waiting52');
+ let started=false;
+ function start52(ok){
+  if(!d.isConnected||!d.open)return;
+  section.classList.toggle('loaded52',ok);
+  section.classList.toggle('missing52',!ok);
+  if(started||!target)return;
+  if(document.hidden){
+   document.addEventListener('visibilitychange',()=>start52(section.classList.contains('loaded52')),{once:true});
+   return;
+  }
+  started=true;
+  target.classList.remove('waiting52');
+  const ur=target.dataset.rank==='UR';
+  target.classList.add(ur&&mode==='full'?'prism48':'appear48');
+  if(a.final)target.classList.add('signed481');
+  try{playEffect(eventConfig(s),ur?'champion':'great')}catch(err){console.warn('抽選効果音',err)}
+ }
+ const timer=setTimeout(()=>start52(false),1500);
+ Promise.all([...files].map(file=>{
+  const photo=new Image();photo.src='./scenes/'+file+'.webp';
+  return photo.decode().catch(()=>{section.classList.add('fail'+file)});
+ })).then(()=>{clearTimeout(timer);start52(true)},()=>{clearTimeout(timer);start52(false)});
  const set=(id,fn)=>{const b=d.querySelector('#'+id);if(b)b.onclick=fn};
  function change(fn,next=j,show=false,research=false){
   const lastDay=s.days50?.at(-1);
@@ -1108,4 +1131,49 @@ function dayWindow501(events,back){
  document.body.append(dialog);
  try{dialog.showModal()}catch{dialog.remove();return}
  playEffect(config,rare?'champion':'great');
+}
+
+import {clubs53,sign53,guests53,side53,match53,invite53} from './school-engine.js?v=053';
+function exhibition53(a='h'+s.selected,b='w大学日本代表'){
+ let shelf;
+ try{shelf=read46()}catch(err){alert(err.message);return}
+ const groups=[
+  ['自校・歴代チーム',[['h'+s.selected,'現在の自校　'+getSchool(s.selected).name],...shelf.map((t,i)=>['s'+i,(i+1)+'　'+t.title])]],
+  ['大学・世界代表',guests53.map(n=>['w'+n,n])],
+  ['ファンタジー球団',clubs53('f')],['歴代NPB球団',clubs53('n')],
+  ['全国の高校',schools.filter(t=>t.id!==s.selected).map(t=>['h'+t.id,t.pref+'　'+t.name])]
+ ];
+ const panel=(i,label,key)=>`<div class="side53"><small>${label}</small><select aria-label="${label}" id="side53${i}">${groups.map(([n,rows])=>'<optgroup label="'+n+'">'+options(rows,key)+'</optgroup>').join('')}</select><div id="summary53${i}"></div></div>`;
+ const d=popup('エキシビションマッチ',`<section class="arena53">${panel(0,'先攻',a)}<b>VS</b>${panel(1,'後攻',b)}
+ <p class="note">自動編成で高速試合。日程・公式記録・成長には影響しません。</p>
+ <button class="primary" id="start53">プレイボール</button>
+ ${!shelf.length?'<p>記録室でチームを保存すると歴代対決ができます。</p>':''}</section>`);
+ const pick=i=>d.querySelector('#side53'+i).value;
+ const play=d.querySelector('#start53');
+ function preview(i){
+  const side=side53(s,pick(i),shelf);
+  const top=side.ps.slice().sort((p,q)=>playerScore(q)-playerScore(p))[0];
+  const box=d.querySelector('#summary53'+i);
+  box.innerHTML='<details><summary>選手一覧　'+side.ps.length+'人　注目 '+esc(top?.name)+'</summary><div></div></details>';
+  box.firstChild.ontoggle=()=>{if(box.firstChild.open)box.querySelector('div').innerHTML=team46(side.ps.map(p=>({...p,adjusted45:true})))};
+  play.disabled=pick(0)===pick(1);
+  play.textContent=play.disabled?'別のチームを選んでください':'プレイボール';
+ }
+ for(const i of [0,1]){d.querySelector('#side53'+i).onchange=()=>preview(i);preview(i)}
+ play.onclick=()=>{
+  const away=pick(0),home=pick(1),last=s.exchange53,prior=s.offer53;
+  try{
+   const {g,country,offer}=match53(s,away,home,shelf,Math.floor(Math.random()*4294967296));
+   const detail=boxScore(g);
+   const newWin=offer?sign53(s,offer):invite53(s,country);
+   if(newWin){
+    try{save()}catch(e){s.exchange53=last;s.offer53=prior;throw e}
+    if(checkpoint?.before?.year===s.year)Object.assign(checkpoint.before,{exchange53:s.exchange53,offer53:s.offer53});
+   }
+   const text=!newWin?'':offer?'<p class="letter53">✦ '+esc(g.teamNames[1-g.winner])+'から届いた手紙<br>「もし高校時代に戻れるなら、次はあなたのチームで！」<br><small>翌春、対戦した選手が転生します。球団枠は全勝利球団から年1人。</small></p>':'<p class="letter53">✦ '+esc(country)+'から届いた手紙<br>「来年の春、監督のもとで野球がしたいです」<br><small>海外からの留学希望あり。複数の国から届いた場合は年1人を抽選。</small></p>';
+   const result=popup('エキシビション・試合終了','<div class="bar"><button id="again53">再戦</button><button id="choose53">チーム変更</button></div>'+text+detail);
+   result.querySelector('#again53').onclick=play.onclick;
+   result.querySelector('#choose53').onclick=()=>exhibition53(away,home);
+  }catch(e){alert('エキシビション　'+e.message)}
+ };
 }
