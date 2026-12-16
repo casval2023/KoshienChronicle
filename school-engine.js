@@ -1473,7 +1473,7 @@ export function side53(s,key,archives){
  if(guest)return {name:guest,ps:internationalTeam(s,guest).ps,country:guest===guests53[0]?null:guest};
  throw Error('チームを選択してください');
 }
-export function match53(s,a,b,archives,seed){
+export function setup54(s,a,b,archives,seed,orders=[],control=null){
  if(a===b)throw Error('別のチームを選んでください');
  const sides=[a,b].map(k=>side53(s,k,archives));
  const v={seed,calendarVersion:2,year:s.year,players:{},teams:[],lineups:{},selected:null};
@@ -1486,7 +1486,29 @@ export function match53(s,a,b,archives,seed){
    v.players[id]={bats:'R',throws:'R',role:p.pitch?'SP':'RP',trajectory:p.ratings.power>=75?3:2,...structuredClone(p),active:true,adjusted45:true,team,id};
   });
  });
- const g=simulateGame(v,{away:'ex0',home:'ex1',stage:'エキシビション',round:1},0);
+ v.eventSettings=s.eventSettings;
+ const match={away:'ex0',home:'ex1',stage:'エキシビション',round:1};
+ const slots=sides.map((side,i)=>{
+  const team='ex'+i,custom=orders[i];
+  if(custom){
+   const l=v.lineups[team];
+   l.order=custom.map(x=>x.pos);
+   for(const {id,pos} of custom){
+    if(pos==='P')l.rotation=[id];else l[pos]=id;
+   }
+  }
+  const actual=selectLineup(v,team).slots;
+  if(custom&&(custom.length!==9||actual.some((x,j)=>x.id!==custom[j].id||x.pos!==custom[j].pos)))throw Error('打順・先発投手を確認してください');
+  return actual;
+ });
+ if(control===0||control===1)v.selected='ex'+control;
+ return {v,match,slots,sides};
+}
+export function match53(s,a,b,archives,seed,orders){
+ const {v,match,sides}=setup54(s,a,b,archives,seed,orders);
+ return result54(simulateGame(v,match,0),sides);
+}
+export function result54(g,sides){
  verifyGame(g);
  const country=sides[g.winner]?.own?sides[1-g.winner].country:null;
  const loser=1-g.winner,club=sides[g.winner]?.own&&sides[loser].club;

@@ -301,3 +301,20 @@ body .name48{display:inline-block;line-height:1.35;font-size:inherit;white-space
 }
 .failace53 .ace53,.failslug53 .slug53,.failscout52 .art48:not(.legend53){background-image:none}
 .failace53 .ace53:before,.failslug53 .slug53:before,.failscout52 .art48:not(.legend53):before{content:'画像未取得';font-size:10px;color:white}
+.arena54{padding:8px}
+.arena54 .side53{padding:7px}
+.arena54 select,.arena54 button,.order54 button{min-height:34px;padding:5px;margin:2px 0;font-size:13px}
+.arena54 summary{padding:4px;text-align:center}
+.cat54,.arena54 label{display:flex;align-items:center;gap:10px}
+.cat54 small{white-space:nowrap;font-weight:bold}
+.arena54 .bar{justify-content:center;margin:4px}
+.arena54>b{padding:1px;font-size:16px}
+.arena54>small,.order54 small{font-size:11px}
+.order54{font-size:13px}
+.row54{display:grid;grid-template-columns:5% 11% 28% repeat(7,8%);align-items:center;text-align:center;font-size:11px}
+.row54 button{min-width:0;overflow:hidden;background:#102e42;border:0;padding:0;margin:1px 0;font-size:11px;min-height:31px}
+.row54 .chip40{min-width:0;width:auto;font-size:10px;padding:4px 0}
+.row54.pick54 button{background:#915916;box-shadow:inset 0 0 0 1px gold}
+.row54 .pos-badge{padding:1px 2px}
+.order54 #rows54{max-height:62dvh;overflow:auto}
+.arena54 label{white-space:nowrap}.arena54 #control54{width:8em}.arena54 .side53>button{width:100%}
