@@ -754,10 +754,9 @@ export function prestige(s,id=s.selected){
  const base=school(id).power;
  let score=base;
  for(const h of s.history){if((h.school??s.selected)!==id)continue;
-  const win=Number(h.ownWins)||0;
-  score=clamp(score+(h.rules===41?change41(h,score):(h.ownChampion?(h.season==='autumn'?5:12):h.qualified?4:win?1:-1)+Math.min(win,4)),30,100);
+  score=clamp(score+change41(h,score),30,100);
  }
- const i=[48,55,62,70,80].filter(n=>score>=n).length;
+ const i=tier56(score);
  return {score,intake:i===5?8:i>=3?7:6,label:['F 弱小','E 新興','D 中堅','C 有力','B 強豪','A 名門'][i],bonus:Math.max(0,Math.round((Math.min(score,86)-base)*.65))+[0,0,1,2,4,7][i]};
 }
 function recruitBoost(p,bonus,seed){
@@ -1078,13 +1077,26 @@ function reinforce41(s,m,v){
  }
  return result;
 }
+const tier56=score=>[48,55,62,70,80].filter(n=>score>=n).length;
+export const results56=[
+ ['甲子園優勝',22,17,13,10,8,6],
+ ['甲子園3勝以上',11,9,7,5,4,3],
+ ['甲子園2勝',9,7,5,4,3,2],
+ ['甲子園1勝',7,5,4,3,2,0],
+ ['甲子園初戦敗退',5,4,3,2,0,-2],
+ ['夏予選敗退',0,-1,-2,-3,-5,-7],
+ ['秋の地区優勝',6,5,4,3,2,1],
+ ['秋の選抜内定',3,3,2,1,1,0],
+ ['秋の選抜外',0,0,-1,-2,-3,-4]
+];
 export function change41(h,score){
- const hard=score>=80,win=h.ownWins??0;
- if(h.ownChampion)return h.season==='autumn'?2:5;
- if(h.season==='autumn')return h.qualified?1:hard?-3:-1;
- if(!h.qualified)return hard?-6:score>=70?-4:win>=2?-1:-2;
+ const i=tier56(score)+1;
+ if(h.season==='autumn')return results56[h.ownChampion?6:h.qualified?7:8][i];
+ if(h.ownChampion)return results56[0][i];
+ // Nonparticipants in the spring have already been evaluated in autumn.
+ if(!h.qualified)return h.season==='winter'?0:results56[5][i];
  const n=h.nationalWins??0;
- return n>=3?3:n>=2?2:n===1?(hard?0:1):hard?-2:0;
+ return results56[n>=3?1:n>=2?2:n===1?3:4][i];
 }
 
 export function lockTwoWay45(s){

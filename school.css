@@ -332,3 +332,10 @@ dialog.credits55{width:min(100vw,720px);height:100dvh;max-height:100dvh;max-widt
 .screen55 h2{font-size:24px;color:#fff;margin:10px 0}
 .credits55 button{position:absolute;width:auto;bottom:24px;right:16px;background:#031326dc}
 .shot[data-photo=ace53] img{object-position:90% center}
+.manager56{display:flex;align-items:center;gap:12px;padding:12px;margin:10px 0;color:#fff;background:linear-gradient(110deg,#174154,#102436);border:1px solid #6499ad;border-radius:12px;font-size:14px;line-height:1.6}
+.manager56 b{color:#ffda78}
+.points56{min-width:0;width:100%;font-size:clamp(10px,2.9vw,14px);border-collapse:collapse;table-layout:fixed}
+.points56 th,.points56 td{padding:5px 0;text-align:center;border-bottom:1px solid #ffffff29}
+.points56 th:first-child,.points56 td:first-child{width:36%;text-align:left}
+.points56 .now56{background:#524020;color:#ffe094;font-weight:bold}
+#next56{width:100%}
